@@ -1,4 +1,4 @@
-import com.reslan.dera.voice.*;
+import com.reslan.ytone.voice.*;
 import java.io.*;
 import java.nio.file.*;
 
@@ -9,8 +9,8 @@ public final class PackageTest {
         if (a[0].equals("-b")) {
             Files.copy(new Bunzip(new FileInputStream(a[1])), Paths.get(a[2]), StandardCopyOption.REPLACE_EXISTING);
         } else {
-            if (!com.reslan.dera.voice.Package.isWhole(new File(a[0]))) throw new Error("not whole");
-            com.reslan.dera.voice.Package.open(new File(a[0]), new File(a[1]), new com.reslan.dera.voice.Package.Progress() {
+            if (!com.reslan.ytone.voice.Package.isWhole(new File(a[0]))) throw new Error("not whole");
+            com.reslan.ytone.voice.Package.open(new File(a[0]), new File(a[1]), new com.reslan.ytone.voice.Package.Progress() {
                 @Override public boolean at(int percent) { return percent >= 0 && percent <= 100; }
             });
         }

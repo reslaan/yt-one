@@ -5,9 +5,9 @@ MOCK = """
 ['Width','Height'].forEach(function(k){Object.defineProperty(window,'outer'+k,{configurable:true,get:function(){return window['inner'+k]}})});
 window._dera={conf:function(h,t){return JSON.stringify(Object.assign({on:!/off/.test(h),css:'.site-ad{display:none!important}\\nbad:::x{display:none}\\n#second{display:none!important}',fill:'cover',keyboard:true,seed:'s',tube:!!window.__tube},window.__conf||{}))},segments:function(id){(window.__ids=window.__ids||[]).push(id)},slept:function(){window.__slept=(window.__slept||0)+1},player:function(t,b){window.__player=[t,b]},watch:function(u,t,c){(window.__watch=window.__watch||[]).push(u);window.__watched=[t,c]},leave:function(u){(window.__leave=window.__leave||[]).push(u)},touched:function(t){window.__top=t},bar:function(b){(window.__bars=window.__bars||[]).push(b)},tint:function(c){(window.__tints=window.__tints||[]).push(c)},
 names:function(h,n){(window.__asked=window.__asked||[]).push(n);return n.split('\\n').indexOf('.late-ad')>=0?'.late-ad{display:none!important}':''},
-media:function(p,t,a,r,w,h,d,c,x,i){(window.__media=window.__media||[]).push([p,t,a,r,w,h,d,c,x,i])},levels:function(j){(window.__levels=window.__levels||[]).push(j)},front:function(n,j){(window.__front=window.__front||[]).push(j);(window.__fname=window.__fname||[]).push(n)},feed:function(j){(window.__feed=window.__feed||[]).push(JSON.parse(j))},chips:function(j){(window.__chips=window.__chips||[]).push(JSON.parse(j))},share:function(u,t){(window.__shared=window.__shared||[]).push([u,t])},picked:function(i){(window.__picked=window.__picked||[]).push(i)},related:function(j){(window.__related=window.__related||[]).push(JSON.parse(j))},over:function(){window.__over=(window.__over||0)+1},again:function(m,f,t){(window.__again=window.__again||[]).push([m,f,t])},soundTaken:function(o){(window.__asks=window.__asks||[]).push(o);return !!window.__taken},note:function(t){(window.__notes=window.__notes||[]).push(t)},field:function(t){(window.__field=window.__field||[]).push(t)}};
+media:function(p,t,a,r,w,h,d,c,x,i){(window.__media=window.__media||[]).push([p,t,a,r,w,h,d,c,x,i])},levels:function(j){(window.__levels=window.__levels||[]).push(j)},frontNone:function(n){(window.__none=window.__none||[]).push(n)},front:function(n,j){(window.__front=window.__front||[]).push(j);(window.__fname=window.__fname||[]).push(n)},feed:function(j){(window.__feed=window.__feed||[]).push(JSON.parse(j))},chips:function(j){(window.__chips=window.__chips||[]).push(JSON.parse(j))},share:function(u,t){(window.__shared=window.__shared||[]).push([u,t])},picked:function(i){(window.__picked=window.__picked||[]).push(i)},related:function(j){(window.__related=window.__related||[]).push(JSON.parse(j))},over:function(){window.__over=(window.__over||0)+1},again:function(m,f,t){(window.__again=window.__again||[]).push([m,f,t])},soundTaken:function(o){(window.__asks=window.__asks||[]).push(o);return !!window.__taken},note:function(t){(window.__notes=window.__notes||[]).push(t)},decked:function(o){(window.__decked=window.__decked||[]).push(o)},deck:function(w){(window.__deck=window.__deck||[]).push(w)},field:function(t){(window.__field=window.__field||[]).push(t)}};
 """
-SRC = open('assets/shield.js').read().replace('/*voice.js*/', open('assets/voice.js').read())
+SRC = open('assets/shield.js').read().replace('/*voice.js*/', open('assets/voice.js').read()).replace('/*deck.js*/', open('assets/deck.js').read())
 VIDEO = open('build/v.webm','rb').read()
 PAGE = """<!doctype html><title>T</title><body style="margin:0"><script>window.early=[typeof window._dera, typeof window.__deraCmd];
 var ytInitialPlayerResponse={videoDetails:{title:'x'},adPlacements:[1],playerAds:[2],adSlots:[3]};</script>
@@ -15,7 +15,7 @@ var ytInitialPlayerResponse={videoDetails:{title:'x'},adPlacements:[1],playerAds
 <div id=movie_player style="width:300px"><div style="position:relative"><video id=v src=/v.webm style="position:absolute;width:300px;height:169px;left:10px"></video></div></div><button id=fs style="position:absolute;top:300px">fs</button>
 <canvas id=c width=40 height=40></canvas><script>fs.onclick=function(){movie_player.requestFullscreen()};f.onsubmit=function(e){e.preventDefault();window.sent=q.value}</script>"""
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'), args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
     def page(host, body=PAGE, path='/', tube=False, conf=None):
         c = b.new_context(viewport={'width':800,'height':480}); g = c.new_page(); g.errs=[]
         g.on('pageerror', lambda e: g.errs.append(str(e)))
@@ -108,6 +108,18 @@ with sync_playwright() as p:
     ev('pic.click()'); assert ev('spa') == 1 and ev('window.__watch') is None
     ev("__deraCmd('mini',true)"); ev('pic.click()'); assert ev('spa') == 1 and ev('__watch') == ['https://m.youtube.com/watch?v=9']; ev('dots.click();other.click()'); assert ev('spa') == 2 and ev('__watch.length') == 1 and ev('__leave') == ['https://m.youtube.com/feed/history'], ev('[spa,__leave]')
     ev("__deraCmd('mini',false)"); ev('pic.click()'); assert ev('spa') == 3
+    # a video that has ended can still be pulled down: YouTube hides it or moves it away, and another one may play in the list
+    ENDED = BAR.replace('width:300px"><div', 'width:100%;height:169px"><div', 1) + '<video id=other src=/v.webm muted style="display:block;margin-top:300px;width:300px;height:169px"></video><div style="height:3000px"></div>'
+    for gone in ["v.style.top='-400px'", "v.style.display='none'", "v.parentElement.style.display='none'"]:
+        for tall in [True, False]:
+            g = page('m.youtube.com', ENDED if tall else ENDED.replace('height:169px', 'height:0', 1), '/watch?v=aaaaaaaaaaa', True); g.set_viewport_size({'width':400,'height':800}); ev = g.evaluate
+            down = "document.body.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[new Touch({identifier:1,target:document.body,clientX:50,clientY:80})]}))"
+            ev("fetch('/v.webm').then(r=>r.blob()).then(b=>{v.src=URL.createObjectURL(b);v.loop=false;return v.play()})"); g.wait_for_timeout(300); ev(down); was = ev('__player'); same = lambda a: abs(a[0] - was[0]) < .03 and abs(a[1] - was[1]) < .03; ev('v.currentTime=v.duration'); g.wait_for_function('v.ended'); ev(gone); ev(down)
+            at = ev('__player'); assert same(at), (gone, tall, at)
+            # made small it stays over, and is not begun again
+            ev("__deraCmd('away',true);__deraCmd('alone',true)"); g.wait_for_timeout(700); at = ev('__player'); assert ev('v.ended && v.paused') and same(at), (gone, tall, at)
+            ev("__deraCmd('alone',false);__deraCmd('away',false);scrollTo(0,900)"); ev(down); at = ev('__player'); assert at[1] <= 0, (gone, tall, at)
+            ev("scrollTo(0,0);__deraCmd('play')"); assert not g.errs, g.errs
     # a list stays where it is: its videos open on another page, with what is known of them
     LIST = '''<!doctype html><meta charset=utf-8><body><script>window.spa=0;addEventListener("click",function(e){spa++;e.preventDefault()})</script>
 <ytm-video-with-context-renderer id=c1><a href="/watch?v=aaaaaaaaaa1&pp=1"><i id=p1>p</i></a><h3>عنوان   أول</h3><a id=ch href="/@ch">ق</a><ytm-badge-and-byline-renderer id=by>قناة • 5</ytm-badge-and-byline-renderer><ytm-menu id=m1><button>:</button></ytm-menu></ytm-video-with-context-renderer>
@@ -384,6 +396,13 @@ function have(){return Array.from({length:sb.buffered.length},(_,k)=>[Math.round
     assert len(f) == 13 and f[0]['i'] == 'cccccccccc1' and f[0]['c'] == 'قناة 1' and f[0]['d'] == '12:34' and f[2].get('x') == 'RDabc' and 'x' not in f[0] and not any(x['i'].startswith('ddd') for x in f), (len(f), f[:3])
     r = ev("__deraCmd('probe')"); assert r['videos'] == 13 and r['names'] == 13 and r['cards'] == 17, r
     g = page('m.youtube.com', REAL.replace('MANY=10', 'MANY=0'), '/', True, {'front': True}); g.wait_for_timeout(5000); assert g.evaluate('window.__front') is None; g.wait_for_timeout(5500); assert len(json.loads(g.evaluate('__front[0]'))) == 3, 'what there is, when no more comes'
+    # the first time ever nothing is on the screen meanwhile: then the first ones are said at once, and the rest follows
+    g = page('m.youtube.com', REAL, '/', True, {'front': True, 'bare': True}); ev = g.evaluate; g.set_viewport_size({'width': 400, 'height': 600}); g.wait_for_timeout(800); assert len(json.loads(ev('__front[0]'))) == 3; g.wait_for_timeout(3000); assert len(json.loads(ev('__front[__front.length-1]'))) >= 13 and ev('window.__none') is None
+    # without a video at all, as for who isn't signed in, that is said soon and once; and what comes later is still read
+    BLANK = '<!doctype html><meta charset=utf-8><body><ytm-app><ytm-browse id=br><p>ابحث لتبدأ</p></ytm-browse></ytm-app>'
+    g = page('m.youtube.com', BLANK, '/', True, {'front': True}); ev = g.evaluate; g.wait_for_timeout(900); assert ev('window.__none') is None; g.wait_for_timeout(2600); assert ev('__none') == ['/'] and ev('window.__front') is None, ev('window.__none')
+    ev('h=>{br.innerHTML=h}', ''.join(lock(str(i)) for i in range(9))); g.wait_for_timeout(1500); assert len(json.loads(ev('__front[0]'))) == 9 and ev('__none') == ['/'] and not g.errs, g.errs
+    g = page('m.youtube.com', BLANK.replace('ytm-browse', 'p'), '/', True, {'front': True}); g.wait_for_timeout(3000); assert g.evaluate('window.__none') is None, 'not there yet'
     # opening a video on a page that is there already: tried past the app's own way, and forgotten by a page that loads anew
     g = page('m.youtube.com', '<ytm-app></ytm-app><script>window.kept=1;window.addEventListener("popstate",function(){window.popped=location.search})</script>', '/watch?v=aaaaaaaaaa1', True); ev = g.evaluate; ev("__deraCmd('trial','state aaaaaaaaaa2')"); assert ev('popped') == '?v=aaaaaaaaaa2' and ev("__deraCmd('probe').trial") == 'state aaaaaaaaaa2' and ev('kept') == 1
     ev("__deraCmd('trial','link aaaaaaaaaa3')"); g.wait_for_timeout(1200); assert g.url.endswith('v=aaaaaaaaaa3') and ev("__deraCmd('probe').trial") == '' and ev('window.__watch') is None

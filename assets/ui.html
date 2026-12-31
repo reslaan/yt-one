@@ -12,8 +12,8 @@
 @font-face{font-family:Plex;src:url(font/latin-500.woff2) format("woff2");font-weight:500;unicode-range:U+0-FF,U+2010-2044,U+2122}
 @font-face{font-family:Plex;src:url(font/latin-600.woff2) format("woff2");font-weight:600;unicode-range:U+0-FF,U+2010-2044,U+2122}
 /* Black, white and greys without a tint. Colour comes from what is being watched, not from the interface. */
-:root{--ground:#ffffff;--raise:#f2f2f2;--press:#e2e2e2;--line:#e4e4e4;--text:#000000;--soft:#646464;--red:#c0251c;--sheet:#f2f2f2;--card:#ffffff;--veil:rgba(0,0,0,.4);--rail:76px;--dock:60px;--kb:0px}
-.dark{--ground:#000000;--raise:#171717;--press:#2c2c2c;--line:#262626;--text:#ffffff;--soft:#a0a0a0;--red:#ff6f64;--sheet:#141414;--card:#222222;--veil:rgba(0,0,0,.6)}
+:root{--ground:#ffffff;--raise:#f2f2f2;--press:#e2e2e2;--line:#e4e4e4;--text:#0f0f0f;--soft:#606060;--red:#c0251c;--sheet:#ffffff;--card:#ffffff;--chip:#ebebeb;--veil:rgba(0,0,0,.4);--rail:76px;--dock:60px;--kb:0px}
+.dark{--ground:#0f0f0f;--raise:#1f1f1f;--press:#333333;--line:#2e2e2e;--text:#f5f5f5;--soft:#aaaaaa;--red:#ff8a94;--sheet:#1f1f1f;--card:#1f1f1f;--chip:#333333;--veil:rgba(0,0,0,.6)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:transparent}
 body{color:var(--text);font:400 16px/1.5 Plex,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
@@ -71,7 +71,6 @@ html[dir=rtl] .two{text-align:right}
 .floats #sheet .quick{gap:6px;margin-bottom:10px}
 .floats #sheet .quick button{height:58px;font-size:12px;border-radius:14px}
 .floats #sheet .quick svg{width:24px;height:24px}
-.floats #sheet .quick .on{color:#2ee6d3}
 .floats #sheet.menu{padding:12px}
 .floats #sheet.menu .row{min-height:50px;padding-block:4px}
 #stage{position:fixed;inset:0;color:#fff;direction:ltr;overflow:hidden;touch-action:none}
@@ -81,27 +80,28 @@ html[dir=rtl] .two{text-align:right}
 #stage.up button,#stage.up .seek,#stage.up .strip{pointer-events:auto}
 #stage .top{display:flex;align-items:center;gap:2px;padding:4px 8px}
 #stage .top button{width:52px;height:48px;display:grid;place-items:center;flex:none;border-radius:24px}
-#stage .top svg{width:24px;height:24px}
-#stage .top b{flex:1;min-width:0;font-size:15px;font-weight:600;padding:0 6px}
-#stage .mid{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;gap:20px}
-#stage .mid button{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;background:rgba(0,0,0,.4)}
-#stage .mid svg{width:24px;height:24px}
-#stage .mid .main{width:58px;height:58px;border-radius:29px;background:#fff;color:#000}
-#stage .mid .main svg{width:28px;height:28px}
+#stage .top svg{width:28px;height:28px}
+#stage .top b{flex:1;min-width:0;font-size:18px;font-weight:600;padding:0 6px}
+[dir=rtl] #stage .top,[dir=rtl] #stage .tools{direction:rtl}
+#stage .mid{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;gap:32px}
+#stage .mid button{width:60px;height:60px;border-radius:30px;display:grid;place-items:center;background:rgba(0,0,0,.4)}
+#stage .mid svg{width:28px;height:28px}
+#stage .mid .main{width:76px;height:76px;border-radius:38px;background:#fff;color:#000}
+#stage .mid .main svg{width:36px;height:36px}
+@media (max-height:380px){#stage .more .mid button{width:48px;height:48px}#stage .more .mid .main{width:52px;height:52px}#stage .more .mid .main svg{width:28px;height:28px}#stage .more .tools{padding-bottom:2px}#stage .tool{width:52px;height:52px}}
 #stage button:active{opacity:.55}
 #stage .low{padding-bottom:6px}
 #stage .seek{display:flex;align-items:center;gap:12px;height:44px;padding:0 16px;font-size:13px}
 #stage .track{flex:1;height:44px;position:relative}
 #stage .track::before,#stage .track i{content:"";position:absolute;left:0;top:20px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
 #stage .track::before{right:0}
-#stage .track i{background:#14b8a9}
+#stage .track i{background:#ff0033}
 #stage .track em{position:absolute;top:14px;width:16px;height:16px;margin-left:-8px;border-radius:8px;background:#fff}
-#stage .tools{display:flex;gap:8px;padding:0 14px}
+#stage .tools{display:flex;gap:10px;padding:0 14px 8px}
 #stage .tools i{flex:1}
-#stage .tool{height:48px;padding:5px 0;display:flex;align-items:center;font-size:13px;font-weight:500;position:relative;gap:7px;padding-inline:13px;white-space:nowrap}
-#stage .tool::before{content:"";position:absolute;inset:5px 0;border-radius:19px;background:rgba(0,0,0,.5);z-index:-1}
-#stage .tool.on{color:#000}#stage .tool.on::before{background:#2ee6d3}
-#stage .tool svg{width:19px;height:19px;flex:none}
+#stage .tool{width:56px;height:56px;border-radius:28px;display:grid;place-items:center;background:rgba(0,0,0,.55)}
+#stage .tool.on{color:#000;background:#fff}
+#stage .tool svg{width:26px;height:26px}
 #stage .tools{position:relative;z-index:0}
 #stage .strip{position:relative;padding-bottom:4px}
 #stage .reels{display:flex;gap:10px;overflow-x:auto;padding:0 16px;scrollbar-width:none;touch-action:pan-x}
@@ -109,7 +109,7 @@ html[dir=rtl] .two{text-align:right}
 #stage .reels button{width:144px;flex:none;text-align:start;position:relative}
 #stage .reels img{display:block;width:144px;height:81px;border-radius:8px;object-fit:cover;background:#222}
 #stage .reels span{font-size:12px;font-weight:500;line-height:1.4;margin-top:4px;padding:0 2px}
-#stage .reels em{position:absolute;top:5px;left:5px;font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:8px;background:#14b8a9;color:#000}
+#stage .reels em{position:absolute;top:5px;left:5px;font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:8px;background:#ff0033;color:#fff}
 #stage .turn{position:absolute;top:16px;width:48px;height:48px;border-radius:24px;background:rgba(20,20,20,.94);box-shadow:0 0 0 1px rgba(255,255,255,.2);display:grid;place-items:center}
 #stage .turn svg{width:22px;height:22px}
 #stage .turn.l{left:6px}#stage .turn.r{right:6px}
@@ -148,7 +148,7 @@ html[dir=ltr] #offer b,html[dir=ltr] .lastone h2{text-align:left}
 #offer .no svg{width:20px;height:20px;color:var(--soft)}
 #offer .still169 .part{height:3px;background:rgba(255,255,255,.45)}
 .part{position:absolute;bottom:0;left:0;right:0;height:4px;background:rgba(255,255,255,.24);pointer-events:none}
-.part i{display:block;height:100%;background:#14b8a9}
+.part i{display:block;height:100%;background:#ff0033}
 .lastone .still169{height:248px;border-radius:16px;color:#fff}
 .lastone .still169::before{background:linear-gradient(transparent 25%,rgba(0,0,0,.88))}
 .lastone .disc{width:64px!important;height:64px!important;margin:-52px -32px 0!important;border-radius:32px!important}
@@ -191,6 +191,9 @@ html[dir=ltr] #offer b,html[dir=ltr] .lastone h2{text-align:left}
 #wipe svg{width:20px;height:20px}
 #found{color:var(--soft);font-size:14px;padding:0 8px;white-space:nowrap}
 
+.dock.tube.typing #field{top:0;bottom:auto;border:0;height:56px}
+.dock.tube.typing #body{top:56px;bottom:0}
+.dock.tube.typing #suggest,.dock.tube.typing #suggest .plain{flex-direction:column}
 /* ---- full pages ---- */
 #body{position:fixed;background:var(--ground);overflow-y:auto;overscroll-behavior:contain}
 #body::-webkit-scrollbar,.reel::-webkit-scrollbar,.chips::-webkit-scrollbar,#sheet::-webkit-scrollbar{display:none}
@@ -319,6 +322,45 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px;padding:12
 @keyframes rise{from{transform:translateY(100%)}}
 @keyframes slide{from{transform:translateX(-60px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#offer.in,#sheet.opening{animation:none!important}#line,.switch,.switch::after{transition:none!important}}
+#sheet .act:not(.main),#sheet .chips button:not(.on),#sheet .levels button:not(.on),#sheet .apps i,#sheet .step button:not(.set),#sheet .micro:not(.live){background:var(--chip)}
+#sheet .group{border-radius:0;margin-inline:-16px}
+#sheet .group+.group{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+#sheet .group>.row+.row::before{display:none}
+#sheet .row.bare{padding-inline-start:20px}
+.head2{display:flex;align-items:center;min-height:44px;margin:0 4px 8px}
+.head2 h2{flex:1;min-width:0}
+.head2 button{width:44px;height:44px;margin-inline:-12px 4px;display:grid;place-items:center;flex:none}
+/* a video on its side: the menu keeps to the middle */
+@media (min-width:600px){.dock.tube #sheet{max-width:520px;margin:0 auto}}
+/* a few choices, all of them in sight */
+.pick{padding-bottom:12px}
+.pick .row{min-height:48px;padding-bottom:4px}
+.segs{display:flex;gap:4px;margin:0 16px;padding:4px;border-radius:12px;background:var(--ground)}
+.segs button{flex:1;min-width:0;min-height:44px;padding:0 2px;border-radius:9px;text-align:center;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs .on{background:var(--text);color:var(--ground);font-weight:600}
+.segs button:active{opacity:.6}
+.group>.row+.pick::before,.group>.pick+.row::before,.group>.pick+.pick::before{content:"";position:absolute;top:0;inset-inline:54px 0;height:1px;background:var(--line)}
+.group>.pick{position:relative}
+.seek2{display:flex;align-items:center;gap:12px;height:50px;padding:0 16px;margin-bottom:16px;border-radius:25px;background:var(--raise);color:var(--soft)}
+.seek2 input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--text);font:inherit}
+.seek2 input::placeholder{color:var(--soft)}
+.seek2 input::-webkit-search-cancel-button{-webkit-appearance:none}
+.seek2:focus-within{box-shadow:0 0 0 2px var(--text)}
+.where{display:block;color:var(--soft);font-size:13px;margin:14px 16px 6px}
+.mine{margin:0 -16px 20px}
+.mine .film{width:160px}
+.mine .film b{font-size:14px;line-height:1.45}
+.mine .film small{display:none}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols>.row{background:var(--raise);border-radius:14px;min-height:62px}
+.cols .row small{display:none}
+.floats #sheet.menu .tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tiles+.tiles{margin-top:10px;padding-top:10px;border-top:1px solid var(--press)}
+.tiles button{flex:1 1 0;min-width:0;height:clamp(60px,calc((100vh - 66px)/3),112px);border-radius:16px;background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:14px}
+.tiles button span{max-width:100%;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tiles svg{width:30px;height:30px}
+.tiles .on{background:var(--text);color:var(--ground)}
+.tiles button:active{opacity:.6}
 /* sharing */
 .about{display:flex;align-items:center;gap:14px;margin:2px 4px 18px}
 .about .still169{width:128px;height:72px;border-radius:10px;flex:none}
@@ -408,15 +450,24 @@ document.documentElement.lang = arabic ? 'ar' : 'en';
 document.documentElement.dir = arabic ? 'rtl' : 'ltr';
 
 var W = {
+  queueShort: ['الدور', 'Queue'], goOnShort: ['أكمل', 'Go on'],
   goOn: ['من %', 'From %'], minutesLeft: ['، باقي % د', ', % min left'], hoursLeft: ['، باقي % ساعة', ', % h left'], goOnLast: ['أكمل آخر فيديو', 'Go on with the last video'], goOnNow: ['أكمل المشاهدة', 'Go on watching'], notNow: ['ليس الآن', 'Not now'],
   phoneSound: ['صوت محيطي من الجوال', "Surround sound of the phone"], phoneSoundNote: ['يفتح إعدادات الصوت: Dolby Atmos وSpatial Sound', 'Opens the sound settings: Dolby Atmos and Spatial Sound'],
   subsShort: ['الاشتراكات', 'Subs'], historyShort: ['السجل', 'History'], toolVoices: ['بدون موسيقى', 'No music'], stripShow: ['مقترحات', 'Up next'], stripHide: ['إخفاء', 'Hide'], searchShort: ['بحث', 'Search'], pageUp: ['صفحة لأعلى', 'Page up'], pageDown: ['صفحة لأسفل', 'Page down'],
-  playPause: ['تشغيل أو إيقاف', 'Play or pause'], ahead10: ['تقديم 10 ثوانٍ', '10 seconds ahead'], prevVideo: ['السابق', 'Previous'], nextVideo: ['التالي', 'Next'], stripMore: ['فيديوهات أكثر', 'More videos'], stripLess: ['فيديوهات سابقة', 'Earlier videos'], toList: ['إلى القائمة', 'To the list'],
+  playPause: ['تشغيل أو إيقاف', 'Play or pause'], prevVideo: ['السابق', 'Previous'], nextVideo: ['التالي', 'Next'], stripMore: ['فيديوهات أكثر', 'More videos'], stripLess: ['فيديوهات سابقة', 'Earlier videos'], toList: ['إلى القائمة', 'To the list'],
   carFront: ['صفحة رئيسية سريعة', 'Quick front page'], carFrontNote: ['يرسمها التطبيق بدل صفحة يوتيوب، فتستجيب للمس أسرع', "Drawn by the app instead of YouTube's page, so it answers touch sooner"],
   carMedia: ['مشغل صوت أثناء القيادة', 'Sound player for the drive'], carMediaNote: ['صورة ثابتة وصوت في Android Auto. قد يفتح بدل صفحة الفيديوهات، فأطفئه إن اختفت', 'A still picture and sound in Android Auto. It may open instead of the videos; turn it off if they are gone'],
   soundOnly: ['صوت فقط', 'Sound only'], soundOnlyNote: ['بدون صورة، وبأقل بيانات', 'No picture, and the least data'],
   queue: ['التالي في الدور', 'Up next'], queueFirst: ['شغّله بعد هذا', 'Play after this one'], queueLast: ['أضفه لآخر الدور', 'Add to the end of the queue'], queued: ['أُضيف إلى الدور', 'Added to the queue'], queueNote: ['تشتغل بالترتيب عند نهاية الفيديو الحالي، أو عند الضغط على «التالي» من شاشة القفل.', 'They play in this order when the video ends, or when Next is pressed on the lock screen.'], queueNone: ['الدور فارغ. اضغط مطولًا على أي فيديو واختر «شغّله بعد هذا».', 'Nothing here. Press long on a video and choose Play after this one.'], sooner: ['تقديمه في الترتيب', 'Move it up'], queueClear: ['تفريغ الدور', 'Clear the queue'],
-  lockButton: ['الزر الأول في شاشة القفل', 'First button on the lock screen'], lockBack: ['ترجيع 10 ثوانٍ', '10 seconds back'], lockPrev: ['الفيديو السابق', 'Previous video'], lockNote: ['بجانبه التشغيل والتالي وتقديم 10 ثوانٍ والتكرار. أندرويد يسمح بخمسة أزرار فقط.', 'Next to it are play, next, 10 seconds ahead and repeat. Android has room for five.'],
+
+  videoSet: ['إعدادات الفيديو', 'Video settings'], speed: ['سرعة التشغيل', 'Playback speed'], usual: ['عادية', 'Normal'], capRow: ['الترجمة العربية', 'Arabic subtitles'], pipNow: ['نافذة عائمة', 'Floating window'], allSettings: ['كل الإعدادات', 'All settings'],
+  deckT: ['أزرار التطبيق فوق الفيديو', "The app's buttons over the video"], deckNote: ['بدون موسيقى والتكرار والجودة على الفيديو نفسه. إذا أوقفتها ترجع أزرار يوتيوب', "No music, repeat and quality on the video itself. When off, YouTube's own buttons are there"],
+  qWait: ['تظهر الجودات المتاحة بعد أن يبدأ الفيديو', 'The qualities are listed once the video has begun'],
+  seeAll: ['عرض الكل', 'See all'], lists: ['قوائم التشغيل', 'Playlists'], later: ['المشاهدة لاحقًا', 'Watch later'], myPage: ['صفحتك في يوتيوب', 'Your page on YouTube'], myPageNote: ['الحساب والفيديوهات التي أعجبتك', 'The account and the videos you liked'], signIn: ['تسجيل الدخول', 'Sign in'], signInNote: ['لتظهر اشتراكاتك وسجلك وقوائمك', 'To see your subscriptions, history and playlists'],
+  findSet: ['ابحث في الإعدادات', 'Search the settings'], noSet: ['لا توجد نتيجة. جرّب كلمة أخرى، مثل: جودة أو سيارة', 'Nothing found. Try another word, such as quality or car'],
+  sQuality: ['الجودة والبيانات', 'Quality and data'], sPlayer: ['المشغّل', 'Player'], sMusic: ['إزالة الموسيقى', 'Music removal'], sLists: ['القوائم والمحتوى', 'Lists and content'], sLooks: ['المظهر والخط', 'Appearance and text'], setCar: ['السيارة', 'Car'], sSafety: ['الحماية والخصوصية', 'Protection and privacy'], sHelp: ['المساعدة', 'Help'],
+  sPlayerNote: ['الأزرار والترجمة والنافذة العائمة', 'Buttons, subtitles and the floating window'], sListsNote: ['Shorts وما شاهدته والقنوات المخفية', 'Shorts, what you watched and hidden channels'], setCarNote: ['الجودة والبلوتوث', 'Quality and Bluetooth'], sHelpNote: ['افحص التطبيق أو انسخ السجل', 'Check the app or copy the log'], notHere: ['غير محمّلة', 'Not downloaded'],
+  wifiShort: ['على الواي فاي', 'On Wi-Fi'], dataShort: ['على بيانات الجوال', 'On mobile data'], whileOn: ['أثناء المشاهدة', 'While watching'], outside: ['خارج التطبيق', 'Outside the app'], hiding: ['إخفاء', 'Hide'], looking: ['التصفح', 'Browsing'], byPhone: ['حسب الجوال', "The phone's"], shieldWorks: ['حجب الإعلانات يعمل', 'Ads are blocked'], shieldRests: ['حجب الإعلانات متوقف', 'Ads are not blocked'], exact: ['الدقة', 'How well'], room: ['المساحة', 'Storage'],
   voiceOnly: ['إزالة الموسيقى', 'Remove the music'], voiceOnlyNote: ['يبقى صوت الناس فقط، في أي فيديو', "Only people's voices stay, in any video"], voiceStarts: ['تُفصل الموسيقى الآن، ويبدأ الفيديو بعد لحظات', 'Taking the music out; the video starts in a moment'], voiceless: ['تعذّر فصل الموسيقى هنا، فالصوت أصلي', "The music couldn't be taken out here, so this is the original sound"],
   strong: ['دقة إزالة الموسيقى', 'How well music is removed'], strongOff: ['سريعة', 'Quick'], strongOffNote: ['تكفي للكلام فوق موسيقى، وتوفّر البطارية', 'Enough for speech over music, and easy on the battery'], strongOnes: ['عالية', 'Thorough'], strongNote: ['أفضل للأغاني والعزف المنفرد، وتستهلك بطارية أكثر', 'Better for songs and instruments on their own; uses more battery'], strongCost: ['أفضل للأغاني والعزف المنفرد، وتستهلك بطارية أكثر. التحميل 30 ميجا', 'Better for songs and instruments on their own; uses more battery. The download is 30 MB'], voiceTired: ['الجوال لا يلحق على الدقة العالية الآن، فرجعت السريعة لخمس دقائق', "The phone can't keep up with thorough removal now; quick for five minutes"],
   modelNote: ['إضافة اختيارية، {n} ميجا', 'Optional add-on, {n} MB'], modelWhat: ['يفصل الذكاء الاصطناعي صوت الناس عن الموسيقى والإيقاع على جوالك، في أي فيديو. تحتاج إلى تحميل ملفاته مرة واحدة.', "AI on your phone separates people's voices from music and beat, in any video. Its files are downloaded once."],
@@ -434,6 +485,7 @@ var W = {
   carSound: ['التشغيل مع بلوتوث السيارة', "Play with the car's Bluetooth"], carSoundNote: ['يكمل آخر ما كنت تسمعه عند اتصال الجوال بالسيارة، صوت فقط', 'Goes on with what you heard last when the phone connects to the car, sound only'], carDevice: ['بلوتوث السيارة', "The car's Bluetooth"], carPick: ['اختر الجهاز', 'Choose it'], carNone: ['لا توجد أجهزة صوت مقترنة. اقرن الجوال بالسيارة أولًا من إعدادات البلوتوث.', 'No paired sound devices. Pair the phone with the car first, in the Bluetooth settings.'], carPickNote: ['اختر جهاز السيارة وليس السماعة، حتى لا يبدأ الصوت كلما لبست السماعة.', "Choose the car, not your headphones, or the sound begins whenever you put them on."], noBluetooth: ['اسمح بالأجهزة القريبة من إعدادات الجوال', "Allow nearby devices in the phone's settings"],
   voice: ['البحث بالصوت', 'Search by voice'], voiceShort: ['بحث صوتي', 'Voice'], speak: ['تكلّم الآن', 'Speak now'], tryAgain: ['حاول مرة أخرى', 'Try again'],
   heardNothing: ['لم أسمع شيئًا', "Didn't hear anything"], heardOffline: ['البحث بالصوت يحتاج إنترنت', 'Search by voice needs the internet'], heardFailed: ['تعذّر التعرف على الصوت', "Couldn't recognise that"], heardDenied: ['اسمح باستخدام المايكروفون من إعدادات الجوال', "Allow the microphone in the phone's settings"], heardNone: ['لا توجد خدمة تعرّف على الصوت في هذا الجوال', 'This phone has no speech recognition'],
+  tubeBar: ['إخفاء الشريط السفلي', 'Hide the bar at the bottom'],
   noShorts: ['إخفاء Shorts', 'Hide Shorts'], noShortsNote: ['من الشريط ومن الصفحات، ويحل البحث بالصوت مكانها في الشريط', 'From the bar and the pages. Search by voice takes its place in the bar'],
   sponsor: ['تخطي الإعلانات داخل المقطع', 'Skip sponsors inside videos'], sponsorNote: ['التي يقولها صاحب القناة، حسب ما حدده المستخدمون في SponsorBlock', 'What the maker advertises, as marked by people in SponsorBlock'],
   slides: ['السحب للصوت والإضاءة', 'Slide for sound and brightness'], slidesNote: ['والفيديو مكبّر: يمين الشاشة للصوت، ويسارها للإضاءة', 'In full screen: sound at the right, brightness at the left'],
@@ -505,6 +557,7 @@ function w(k) { return W[k][arabic ? 0 : 1]; }
 
 /* Phosphor Icons, MIT */
 var I = {
+  playlist: '<path d="M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm8,72H160a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm72,48H40a8,8,0,0,0,0,16h72a8,8,0,0,0,0-16Zm135.66-57.7a8,8,0,0,1-10,5.36L208,122.75V192a32.05,32.05,0,1,1-16-27.69V112a8,8,0,0,1,10.3-7.66l40,12A8,8,0,0,1,247.66,126.3ZM192,192a16,16,0,1,0-16,16A16,16,0,0,0,192,192Z"/>',
   hd: '<path d="M176,72H152a8,8,0,0,0-8,8v96a8,8,0,0,0,8,8h24a56,56,0,0,0,0-112Zm0,96H160V88h16a40,40,0,0,1,0,80Zm-64,8V136H56v40a8,8,0,0,1-16,0V80a8,8,0,0,1,16,0v40h56V80a8,8,0,0,1,16,0v96a8,8,0,0,1-16,0ZM24,48a8,8,0,0,1,8-8H224a8,8,0,0,1,0,16H32A8,8,0,0,1,24,48ZM232,208a8,8,0,0,1-8,8H32a8,8,0,0,1,0-16H224A8,8,0,0,1,232,208Z"/>',
   gauge: '<path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/>',
   history: '<path d="M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z"/>', historyFill: '<path d="M224,128A96,96,0,0,1,62.11,197.82a8,8,0,1,1,11-11.64A80,80,0,1,0,71.43,71.43C67.9,75,64.58,78.51,61.35,82L77.66,98.34A8,8,0,0,1,72,112H32a8,8,0,0,1-8-8V64a8,8,0,0,1,13.66-5.66L50,70.7c3.22-3.49,6.54-7,10.06-10.55A96,96,0,0,1,224,128ZM128,72a8,8,0,0,0-8,8v48a8,8,0,0,0,3.88,6.86l40,24a8,8,0,1,0,8.24-13.72L136,123.47V80A8,8,0,0,0,128,72Z"/>',
@@ -514,7 +567,6 @@ var I = {
   pauseFill: '<path d="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z"/>',
   nextFill: '<path d="M208,40V216a8,8,0,0,1-16,0V146.77L72.43,221.55A15.95,15.95,0,0,1,48,208.12V47.88A15.95,15.95,0,0,1,72.43,34.45L192,109.23V40a8,8,0,0,1,16,0Z"/>',
   prevFill: '<path d="M208,47.88V208.12a16,16,0,0,1-24.43,13.43L64,146.77V216a8,8,0,0,1-16,0V40a8,8,0,0,1,16,0v69.23L183.57,34.45A15.95,15.95,0,0,1,208,47.88Z"/>',
-  back10: '<path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/><path fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M88,112L104,101V157M147,101A19,19,0,0,1,166,120V138A19,19,0,0,1,128,138V120A19,19,0,0,1,147,101Z"/>',
   ahead10: '<path d="M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z"/><path fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M88,112L104,101V157M147,101A19,19,0,0,1,166,120V138A19,19,0,0,1,128,138V120A19,19,0,0,1,147,101Z"/>',
   left: '<path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/>',
   split: '<path d="M200,40H56A16,16,0,0,0,40,56V200a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40ZM56,56h64V200H56ZM200,200H136V56h64V200Z"/>',
@@ -528,7 +580,7 @@ var I = {
   addLast: '<path d="M208,112H48a16,16,0,0,0-16,16v24a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V128A16,16,0,0,0,208,112Zm0,40H48V128H208v24Zm0-112H48A16,16,0,0,0,32,56V80A16,16,0,0,0,48,96H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40Zm0,40H48V56H208V80ZM160,216a8,8,0,0,1-8,8H136v16a8,8,0,0,1-16,0V224H104a8,8,0,0,1,0-16h16V192a8,8,0,0,1,16,0v16h16A8,8,0,0,1,160,216Z"/>',
   wave: '<path d="M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,208,72Z"/>',
   repeat: '<path d="M24,128A72.08,72.08,0,0,1,96,56H204.69L194.34,45.66a8,8,0,0,1,11.32-11.32l24,24a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L204.69,72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H51.31l10.35-10.34a8,8,0,0,0-11.32-11.32l-24,24a8,8,0,0,0,0,11.32l24,24a8,8,0,0,0,11.32-11.32L51.31,200H160a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Z"/>',
-  captions: '<path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192ZM48,136a8,8,0,0,1,8-8H72a8,8,0,0,1,0,16H56A8,8,0,0,1,48,136Zm160,0a8,8,0,0,1-8,8H104a8,8,0,0,1,0-16h96A8,8,0,0,1,208,136Zm-48,32a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16h96A8,8,0,0,1,160,168Zm48,0a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16h16A8,8,0,0,1,208,168Z"/>',
+  captions: '<path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192ZM118.92,151.71A8,8,0,0,1,116,162.64a40,40,0,1,1,0-69.28,8,8,0,1,1-8,13.85,24,24,0,1,0,0,41.58A8,8,0,0,1,118.92,151.71Zm80,0A8,8,0,0,1,196,162.64a40,40,0,1,1,0-69.28,8,8,0,1,1-8,13.85,24,24,0,1,0,0,41.58A8,8,0,0,1,198.92,151.71Z"/>', speed: '<path d="M114.34,154.34l96-96a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32ZM128,88a63.9,63.9,0,0,1,20.44,3.33,8,8,0,1,0,5.11-15.16A80,80,0,0,0,48.49,160.88,8,8,0,0,0,56.43,168c.29,0,.59,0,.89-.05a8,8,0,0,0,7.07-8.83A64.92,64.92,0,0,1,64,152,64.07,64.07,0,0,1,128,88Zm99.74,13a8,8,0,0,0-14.24,7.3,96.27,96.27,0,0,1,5,75.71l-181.1-.07A96.24,96.24,0,0,1,128,56h.88a95,95,0,0,1,42.82,10.5A8,8,0,1,0,179,52.27a112,112,0,0,0-156.66,137A16.07,16.07,0,0,0,37.46,200H218.53a16,16,0,0,0,15.11-10.71,112.35,112.35,0,0,0-5.9-88.3Z"/>',
   unseen: '<path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z"/>',
   car: '<path d="M240,112H211.31L168,68.69A15.86,15.86,0,0,0,156.69,64H44.28A16,16,0,0,0,31,71.12L1.34,115.56A8.07,8.07,0,0,0,0,120v48a16,16,0,0,0,16,16H33a32,32,0,0,0,62,0h66a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V128A16,16,0,0,0,240,112ZM44.28,80H156.69l32,32H23ZM64,192a16,16,0,1,1,16-16A16,16,0,0,1,64,192Zm128,0a16,16,0,1,1,16-16A16,16,0,0,1,192,192Zm48-24H223a32,32,0,0,0-62,0H95a32,32,0,0,0-62,0H16V128H240Z"/>',
   blue: '<path d="M196.8,169.6,141.33,128,196.8,86.4a8,8,0,0,0,0-12.8l-64-48A8,8,0,0,0,120,32v80L68.8,73.6a8,8,0,0,0-9.6,12.8L114.67,128,59.2,169.6a8,8,0,1,0,9.6,12.8L120,144v80a8,8,0,0,0,12.8,6.4l64-48a8,8,0,0,0,0-12.8ZM136,48l42.67,32L136,112Zm0,160V144l42.67,32Z"/>',
@@ -604,7 +656,7 @@ var I = {
   upFill: '<path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/>',
   downFill: '<path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>',
   stopFill: '<path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/>',
-  logo: '<g transform="translate(-142 -142) scale(5)"><path d="M39.75,36.75H68.25A10,10 0 0 1 78.25,46.75V61.25A10,10 0 0 1 68.25,71.25H39.75A10,10 0 0 1 29.75,61.25V46.75A10,10 0 0 1 39.75,36.75Z"/><path fill="#14b8a9" d="M47.05,48.28L50.22,54.00L47.05,59.72L46.91,60.05L46.85,60.40L46.85,60.58L46.91,60.93L47.04,61.26L47.24,61.55L47.37,61.68L47.51,61.79L47.82,61.97L48.16,62.07L48.51,62.10L48.86,62.05L49.19,61.92L61.59,55.42L61.75,55.32L61.89,55.21L62.03,55.08L62.14,54.94L62.24,54.79L62.32,54.62L62.38,54.45L62.43,54.27L62.45,54.09L62.45,53.91L62.43,53.73L62.38,53.55L62.32,53.38L62.24,53.21L62.14,53.06L62.03,52.92L61.89,52.79L61.75,52.68L61.59,52.58L49.03,46.01L48.69,45.92L48.51,45.90L48.33,45.90L47.98,45.97L47.66,46.11L47.51,46.21L47.24,46.45L47.04,46.74L46.97,46.90L46.91,47.07L46.85,47.42L46.85,47.60L46.91,47.95Z"/></g>'
+  logo: '<g transform="translate(-142 -142) scale(5)"><path d="M39.75,36.75H68.25A10,10 0 0 1 78.25,46.75V61.25A10,10 0 0 1 68.25,71.25H39.75A10,10 0 0 1 29.75,61.25V46.75A10,10 0 0 1 39.75,36.75Z"/><path fill="#ff0033" d="M47.05,48.28L50.22,54.00L47.05,59.72L46.91,60.05L46.85,60.40L46.85,60.58L46.91,60.93L47.04,61.26L47.24,61.55L47.37,61.68L47.51,61.79L47.82,61.97L48.16,62.07L48.51,62.10L48.86,62.05L49.19,61.92L61.59,55.42L61.75,55.32L61.89,55.21L62.03,55.08L62.14,54.94L62.24,54.79L62.32,54.62L62.38,54.45L62.43,54.27L62.45,54.09L62.45,53.91L62.43,53.73L62.38,53.55L62.32,53.38L62.24,53.21L62.14,53.06L62.03,52.92L61.89,52.79L61.75,52.68L61.59,52.58L49.03,46.01L48.69,45.92L48.51,45.90L48.33,45.90L47.98,45.97L47.66,46.11L47.51,46.21L47.24,46.45L47.04,46.74L46.97,46.90L46.91,47.07L46.85,47.42L46.85,47.60L46.91,47.95Z"/></g>'
 };
 function svg(k, cls) { return '<svg viewBox="0 0 256 256"' + (cls ? ' class="' + cls + '"' : '') + '>' + I[k] + '</svg>'; }
 
@@ -637,7 +689,7 @@ function draw() {
   var tube = S.app === 'youtube', onTube = tube && (!S.url || hostOf(S.url) === 'youtube.com') && !S.secret, watching = onTube && !S.rail && /^\/watch/.test(pathOf(S.url));
   // what is open keeps the bar it was opened from
   if (!panel) barUp = !!S.bar;
-  var bare = watching && !barUp;
+  var bare = watching && (!barUp || !!S.full);
   // the car: a video has the screen, and everything of ours floats
   var floats = onTube && S.car && S.rail, onStage = floats && /^\/watch/.test(pathOf(S.url)) && !panel && !field;
   var home = !S.url && !tube, side = S.rail ? 'rail' : 'dock', finding = panel === 'find', steps = finding && !!found && S.ownKeyboard;
@@ -683,7 +735,7 @@ function draw() {
 
   var page = field || finding ? '' : PAGES[panel] ? PAGES[panel]() : home ? homePage() : '';
   $('body').hidden = !page;
-  if (page) put('body', page);
+  if (page) { if (put('body', page)) sizeSeek(); if (panel === 'settings') hits(); }
 
   var sheet = SHEETS[panel] && !field;
   $('sheet').hidden = $('veil').hidden = !sheet;
@@ -691,7 +743,7 @@ function draw() {
     var fresh = $('sheet').name !== panel;
     $('veil').className = panel === 'again' ? 'clear' : '';
     put('sheet', SHEETS[panel]());
-    $('sheet').classList.toggle('menu', panel === 'menu' || panel === 'rest');
+    $('sheet').classList.toggle('menu', panel === 'menu');
     if (fresh) { $('sheet').scrollTop = 0; $('sheet').style.transform = ''; $('sheet').name = panel; $('sheet').classList.add('opening'); }
   } else {
     $('sheet').name = '';
@@ -700,10 +752,14 @@ function draw() {
   drawKeys(!!field || keysUp);
 }
 /* the pages of the settings, and which one each of them was opened from */
-var LEVELS = { settings: '', setCar: 'settings', setMore: 'settings', hidden: 'settings', check: 'settings' }, settingsAt = {}, choseFrom = 'settings', offeredAt = '';
+var LEVELS = { settings: '', setCar: 'settings', setMore: 'settings', sQuality: 'settings', sPlayer: 'settings', sMusic: 'settings', sLists: 'settings', sLooks: 'settings', sSafety: 'settings', sHelp: 'settings', hidden: 'sLists', check: 'sHelp' }, settingsAt = {}, choseFrom = 'settings', offeredAt = '';
+/** Which menu this one was opened from, and whether the settings were opened from the page "You". */
+var via = '', fromMe = false;
 /** One step back within the settings. */
 function up() {
-  var to = panel === 'choose' ? fromMenu ? '' : choseFrom : LEVELS[panel];
+  if (via && SHEETS[panel]) { var last = via; via = ''; open(last); return true; }
+  var to = panel === 'choose' ? fromMenu ? '' : choseFrom : panel === 'settings' && fromMe || panel === 'queue' && fromMe ? 'me' : LEVELS[panel];
+  if (S.car && (panel === 'hidden' || panel === 'check')) to = 'setMore';
   if (panel === 'check') run('check', 'stop');
   if (to) open(to);
   return !!to;
@@ -713,6 +769,7 @@ function open(name) {
   // a page of the settings is found again where it was left
   if (LEVELS[panel] !== undefined && (name === 'choose' || LEVELS[name] !== undefined)) { settingsAt[panel] = $('body').scrollTop; if (name === 'choose') choseFrom = panel; }
   var returning = LEVELS[name] !== undefined && (panel === 'choose' || LEVELS[panel] === name);
+  if (name === 'settings' && !returning) sought = '';
   panel = name; clearArmed = false; removing = ''; draw();
   $('body').scrollTop = returning && settingsAt[name] || 0;
 }
@@ -742,17 +799,16 @@ function drawStage() {
   var put1 = function (act, icon, name, arg, cls) { return '<button' + (cls ? ' class="' + cls + '"' : '') + ' aria-label="' + w(name) + '" data-do="' + act + '"' + (arg ? ' data-arg="' + arg + '"' : '') + '>' + svg(icon) + '</button>'; };
   if (!$('stage').shown) $('stage').innerHTML = '<div class="hint"></div><div class="over"><div class="top"></div><div class="mid"></div><div class="low"><div class="strip"><div class="reels"></div><div class="turns"></div></div><div class="tools"></div><div class="seek"><span class="num now"></span><div class="track"><i></i><em></em></div><span class="num all"></span></div></div></div>';
   $('stage').shown = 'x';
-  fill('.top', put1('back', 'backFill', 'toList') + '<b class="cut" dir="auto">' + esc(n.title || S.title || '') + '</b>' + put1('search', 'searchFill', 'searchShort') + put1('toggleMenu', 'menuFill', 'options'));
-  fill('.mid', put1('media', 'prevFill', 'prevVideo', 'prev') + put1('media', 'back10', 'lockBack', 'back10') + put1('media', n.playing ? 'pauseFill' : 'playFill', 'playPause', n.playing ? 'pause' : 'play', 'main') + put1('media', 'ahead10', 'ahead10', 'ahead10') + put1('media', 'nextFill', 'nextVideo', 'next'));
+  fill('.top', put1('back', 'backFill', 'toList', '', 'flip') + '<b class="cut" dir="auto">' + esc(n.title || S.title || '') + '</b>' + put1('toggleMenu', 'menuFill', 'options'));
+  fill('.mid', put1('media', 'prevFill', 'prevVideo', 'prev') + put1('media', n.playing ? 'pauseFill' : 'playFill', 'playPause', n.playing ? 'pause' : 'play', 'main') + put1('media', 'nextFill', 'nextVideo', 'next'));
   fill('.reels', list.map(function (x) { return '<button data-do="' + (x.q ? 'queuePlay' : 'choose1') + '" data-arg="' + esc(x.i) + '"><img src="https://i.ytimg.com/vi/' + esc(x.i) + '/mqdefault.jpg" alt=""><span class="cut" dir="auto">' + esc(x.t) + '</span>' + (x.q ? '<em>' + w('nextVideo') + '</em>' : '') + '</button>'; }).join(''));
   fill('.turns', list.length > 4 ? put1('turn', 'left', 'stripLess', '-1', 'turn l') + put1('turn', 'right', 'stripMore', '1', 'turn r') : '');
   // what could come next takes a third of the picture, so it is there when it is asked for, and goes with the buttons
   if (!list.length) stripOpen = false;
   // what is changed most while watching, one press away
-  var l = levelsNow(), a = S.again && S.again.mode !== 'off', tool = function (act, icon, text, name, arg, isOn) { return '<button class="tool' + (isOn ? ' on' : '') + '" aria-label="' + w(name) + '"' + (isOn === undefined ? '' : ' aria-pressed="' + !!isOn + '"') + ' data-do="' + act + '"' + (arg === '' ? '' : ' data-arg="' + arg + '"') + '>' + svg(icon) + '<span dir="auto">' + text + '</span></button>'; };
-  fill('.tools', (l ? tool('panel', 'hd', LINES[l.now] || w('qOne'), 'qOne', 'quality') : '') + (S.again ? tool('again', 'repeat', w('repeat'), 'repeat', a ? 'off' : 'all', a) : '')
-    + (S.model === 'ready' ? tool('voiceOnly', 'voices', w('toolVoices'), 'voiceOnly', !S.voiceOnly, !!S.voiceOnly) : '') + '<i></i>'
-    + (list.length ? tool('strip', stripOpen ? 'downFill' : 'nextList', w(stripOpen ? 'stripHide' : 'stripShow'), stripOpen ? 'stripHide' : 'stripShow', '') : ''));
+  var l = levelsNow(), a = S.again && S.again.mode !== 'off', tool = function (act, icon, name, arg, isOn) { return '<button class="tool' + (isOn ? ' on' : '') + '" aria-label="' + w(name) + '"' + (isOn === undefined ? '' : ' aria-pressed="' + !!isOn + '"') + ' data-do="' + act + '"' + (arg === '' ? '' : ' data-arg="' + arg + '"') + '>' + svg(icon) + '</button>'; };
+  fill('.tools', (S.model === 'ready' ? tool('voiceOnly', 'voices', 'toolVoices', !S.voiceOnly, !!S.voiceOnly) : tool('panel', 'voices', 'toolVoices', 'model')) + (S.again ? tool('again', 'repeat', 'repeat', a ? 'off' : 'all', a) : '') + (l ? tool('panel', 'hd', 'qOne', 'quality') : '') + '<i></i>'
+    + (list.length ? tool('strip', stripOpen ? 'downFill' : 'nextList', stripOpen ? 'stripHide' : 'stripShow', '') : ''));
   $('stage').querySelector('.strip').hidden = !stripOpen;
   $('stage').querySelector('.over').classList.toggle('more', stripOpen);
   $('stage').classList.toggle('up', stageUp || !n.playing);
@@ -841,24 +897,23 @@ function places() {
     here = here && !panel;
     return '<button data-do="place" data-arg="' + path + '"' + (here ? ' class="on" aria-current="page"' : '') + '>' + svg(icon + (here ? 'Fill' : '')) + '<span>' + w(name) + '</span></button>';
   };
-  var home = place('home', 'homeShort', '/', at === '/'), subs = place('subs', 'subs', '/feed/subscriptions', /^\/feed\/subscriptions/.test(at)), me = place('me', 'me', '/feed/library', /^\/(feed\/(library|you|history|playlists)|playlist)/.test(at));
-  var options = '<button data-do="toggleMenu"' + (panel && panel !== 'voice' ? ' class="on"' : '') + '>' + svg(panel && panel !== 'voice' ? 'dotsFill' : 'dots') + '<span>' + w('options') + '</span></button>';
-  var search = '<button data-do="search">' + svg('search') + '<span>' + w('searchShort') + '</span></button>';
+  var home = place('home', 'homeShort', '/', at === '/'), subs = place('subs', 'subs', '/feed/subscriptions', /^\/feed\/subscriptions/.test(at)), mine = panel === 'me' || LEVELS[panel] !== undefined || panel === 'choose' || panel === 'queue' || !panel && /^\/(feed\/(library|you|history|playlists)|playlist)/.test(at);
+  var me = '<button data-do="me"' + (mine ? ' class="on" aria-current="page"' : '') + '>' + svg(mine ? 'meFill' : 'me') + '<span>' + w('me') + '</span></button>';
+  // where YouTube's own buttons are over the video, its menu is here
+  var options = /^\/watch/.test(at) && !S.decked && !panel ? '<button data-do="panel" data-arg="more">' + svg('dots') + '<span>' + w('options') + '</span></button>' : '';
   if (!S.rail) return home + (S.noShorts ? '<button data-do="voice"' + (panel === 'voice' ? ' class="on"' : '') + '>' + svg(panel === 'voice' ? 'micFill' : 'mic') + '<span>' + w('voiceShort') + '</span></button>' : place('bolt', 'shorts', '/shorts', /^\/shorts/.test(at))) + subs + me + options;
   // the car: everything is behind one button, which leads back out as well
   return panel ? '<button data-do="back" aria-label="' + w(panel === 'menu' ? 'done' : 'back') + '">' + (panel === 'menu' ? svg('stop') : svg('back', 'flip')) + '</button>' : '<button data-do="toggleMenu" aria-label="' + w('options') + '">' + svg('menu') + '</button>';
 }
 /** The car's menu: where to go, and the few things that are wanted on the way. The rest is in the settings. */
 function carMenu() {
-  var at = pathOf(S.url), to = function (icon, name, path, on) { return '<button data-do="place" data-arg="' + path + '"' + (on ? ' class="on"' : '') + '>' + svg(on ? icon + 'Fill' : icon) + '<span>' + w(name) + '</span></button>'; };
-  var rows = S.again ? [voicesRow(true), qualityRow(), (S.queue || []).length && levelsNow() ? '' : row('panel', 'repeat', w('repeat'), { arg: 'again', value: againText(), go: true })]
-    : [!S.offer && S.last ? row('goOn', 'play', w('goOnLast'), { note: S.last.title }).replace('<small>', '<small class="cut" dir="auto">') : '', row('voice', 'mic', w('voice'))];
-  return '<div class="quick">' + (S.canBack ? '<button data-do="goBack"><span class="flip" style="display:contents">' + svg('back', 'flip') + '</span><span>' + w('back') + '</span></button>' : '')
-    + to('home', 'homeShort', '/', at === '/') + '<button data-do="search">' + svg('search') + '<span>' + w('searchShort') + '</span></button>'
-    + to('subs', 'subsShort', '/feed/subscriptions', /^\/feed\/subscriptions/.test(at)) + to('history', 'historyShort', '/feed/history', /^\/feed\/history/.test(at)) + '</div>'
-    + group(rows.join('') + queueRow() + '<div class="ends">' + row('panel', 'gear', w('settings'), { arg: 'settings' }) + row('exit', 'power', w('exit')) + '</div>');
+  var at = pathOf(S.url), tile = function (act, icon, name, arg, isOn) { return '<button data-do="' + act + '"' + (arg === undefined ? '' : ' data-arg="' + arg + '"') + (isOn ? ' class="on"' : '') + '>' + svg(isOn && I[icon + 'Fill'] ? icon + 'Fill' : icon, icon === 'back' ? 'flip' : '') + '<span dir="auto">' + name + '</span></button>'; };
+  var to = function (icon, name, path, isOn) { return tile('place', icon, w(name), path, isOn); }, l = levelsNow(), a = S.again && S.again.mode !== 'off', n = (S.queue || []).length, sleeps = S.sleep === 'end' || S.sleepAt;
+  return '<div class="tiles">' + (S.canBack ? tile('goBack', 'back', w('back')) : '') + to('home', 'homeShort', '/', at === '/') + tile('search', 'search', w('searchShort')) + to('subs', 'subsShort', '/feed/subscriptions', /^\/feed\/subscriptions/.test(at)) + to('history', 'historyShort', '/feed/history', /^\/feed\/history/.test(at)) + '</div>'
+    + '<div class="tiles">' + tile('voice', 'mic', w('voiceShort')) + (n ? tile('panel', 'nextList', w('queueShort') + ' ' + n, 'queue') : !S.again && !S.offer && S.last ? tile('goOn', 'play', w('goOnShort')) : to('me', 'me', '/feed/library', /^\/feed\/library/.test(at))) + tile('panel', 'gear', w('settings'), 'settings') + tile('exit', 'power', w('exitShort')) + '</div>'
+    + '<div class="tiles">' + (S.model === 'ready' ? tile('voiceOnly', 'voices', w('toolVoices'), !S.voiceOnly, S.voiceOnly) : tile('panel', 'voices', w('toolVoices'), 'model')) + (S.again ? tile('again', 'repeat', w('repeat'), a ? 'off' : 'all', a) : '') + (l ? tile('panel', 'hd', '\u2066' + (LINES[l.now] || w('qOne')) + '\u2069', 'quality') : '')
+    + tile('choose', 'timer', sleeps ? sleepText() : w('sleep'), 'sleep', sleeps) + '</div>';
 }
-/** Another site, opened from YouTube: whose it is stays in view, and the way back is one press. */
 function visiting() {
   if (S.rail) return b('back', spot('back'), 'back', ' class="flip"') + b('leaveSite', spot('stop'), 'leaveSite') + b('toggleShield', '<span class="spot' + (S.siteOn ? '' : ' off') + '">' + svg(S.siteOn ? 'shield' : 'unshield') + '</span>', 'shieldsOn', on('shield')) + b('toggleMenu', spot('menu'), 'menu', on('menu'));
   return b('leaveSite', spot('stop'), 'leaveSite') + dock().replace(/^<button.*?<\/button>/, '').replace(/<button data-do="toggleTabs".*?<\/button>/, '');
@@ -979,7 +1034,6 @@ var CHOICES = {
   fill: ['fill', 'expand', function () { return [['cover', w('cover'), w('coverNote')], ['contain', w('contain'), w('containNote')], ['fill', w('stretch'), w('stretchNote')]]; }],
   sleep: ['sleep', 'timer', function () { return [['0', w('sleepOff')]].concat([15, 30, 45, 60, 90].map(function (m) { return [m, w('minutes').replace('%', m), S.sleepAt && now('sleep') === String(m) ? sleepText() : '']; }), [['end', w('sleepEnd')]]); }, 'sleepNote'],
   qCar: ['qCar', 'hd', qualities, 'qNote'], qWifi: ['qWifi', 'wifi', qualities, 'qNote'], qData: ['qData', 'cell', qualities, 'qNote'],
-  lockButton: ['lockButton', 'lock', function () { return [['back10', w('lockBack')], ['prev', w('lockPrev')]]; }, 'lockNote'],
   plain: ['plainAll', 'search', function () { return [['off', w('plainOff')], ['beat', w('noBeat')], ['music', w('noMusic')]]; }, 'plainAllNote'],
   captions: ['captions', 'captions', function () { return [['off', w('never')], ['made', w('capMade'), w('capMadeNote')], ['any', w('capAny'), w('capAnyNote')]]; }, 'capNote'],
   car: ['carDevice', 'blue', function () { return paired.map(function (d) { return [d.a + '=' + d.n, d.n]; }); }, 'carPickNote'],
@@ -1014,30 +1068,90 @@ function choosePage() {
     }).join(''), 'aSite') + '<p class="note" style="margin:10px 16px 0">' + w('startNote') + '</p></div>';
 }
 /* ---------- the settings of YouTube's app: what is changed now and then first, and the rest behind it ---------- */
-function level(title, inner) { return '<div class="page"><header>' + (panel === 'settings' ? '' : b('back', svg('back'), 'back', ' class="hop flip"')) + '<h1>' + w(title) + '</h1></header>' + inner + '</div>'; }
+function level(title, inner) { return '<div class="page"><header>' + (panel === 'settings' && !fromMe ? '' : b('back', svg('back'), 'back', ' class="hop flip"')) + '<h1>' + w(title) + '</h1></header>' + inner + '</div>'; }
 function to(name, icon, title, note, value) { return row('panel', icon, w(title), { arg: name, note: note ? w(note) : '', value: value || '', go: true }); }
 function crashRows() { return App.crash() ? row('copyCrash', 'bug', w('copyCrash'), { note: w('crash') }) + row('dropCrash', 'trash', w('dropCrash')) : ''; }
 function version() { return '<p class="note" style="margin:24px 16px 0">' + w('name') + ' <bdi>' + esc(S.version || '') + '</bdi><br>' + w('aboutNote') + '</p>'; }
+/** A setting with a few answers, all of them in sight. */
+function seg(act, icon, title, all, note) {
+  var is = now(act), any = all.some(function (o) { return String(o[0]) === is; });
+  if (!any) { var c = CHOICES[act] && CHOICES[act][2]().filter(function (o) { return String(o[0]) === is; })[0]; if (c) all = all.concat([c]); }
+  return '<div class="pick"><div class="row">' + svg(icon) + '<span class="t">' + w(title) + (note ? '<small>' + w(note) + '</small>' : '') + '</span></div><div class="segs" role="radiogroup" aria-label="' + w(title) + '">' + all.map(function (o) {
+    var isOn = String(o[0]) === is;
+    return '<button role="radio" aria-checked="' + isOn + '"' + (isOn ? ' class="on"' : '') + ' data-do="' + act + '" data-arg="' + esc(o[0]) + '"><bdi>' + esc(o[1]) + '</bdi></button>';
+  }).join('') + '</div></div>';
+}
+function heights() { return [['auto', w('auto')], ['hd2160', '4K'], ['hd1440', '1440p'], ['hd1080', '1080p'], ['hd720', '720p']]; }
+function valueOf(what) { var is = CHOICES[what][2]().filter(function (o) { return String(o[0]) === now(what); })[0]; return is ? is[1] : ''; }
+function note(key, gap) { return '<p class="note" style="margin:10px 16px ' + (gap || 16) + 'px">' + w(key) + '</p>'; }
+/** The settings on the phone: eight short pages. Each is made here, for itself and for the search through all of them. */
+var SETS = {
+  sQuality: function () { return group(seg('qWifi', 'wifi', 'wifiShort', heights()) + seg('qData', 'cell', 'dataShort', heights())) + note('qNote') + group(toggle('thrift', 'ear', S.thrift, 'thrift', 'thriftNote')); },
+  sPlayer: function () {
+    return group(toggle('deck', 'play', S.deck !== false, 'deckT', 'deckNote') + row('choose', 'captions', w('capRow'), { arg: 'captions', value: valueOf('captions'), go: true }) + toggle('sponsor', 'skip', S.sponsor, 'sponsor', 'sponsorNote') + toggle('slides', 'sun', S.slides, 'slides', 'slidesNote')
+      + seg('fill', 'expand', 'fill', [['cover', w('cover')], ['contain', w('contain')], ['fill', w('stretch')]]), 'whileOn')
+      + group(toggle('floating', 'pip', S.floating, 'floating', 'floatingNote') + row('phoneSound', 'wave', w('phoneSound'), { note: w('phoneSoundNote'), go: true }), 'outside');
+  },
+  sMusic: function () { return group(voicesRow()) + group(choice('plain'), 'searchShort') + (S.model === 'ready' ? group((S.strong === 'ready' ? removeRow(true) : '') + removeRow(), 'room') : ''); },
+  sLists: function () {
+    return group(toggle('noShorts', 'bolt', S.noShorts, 'noShorts', 'noShortsNote') + toggle('hideSeen', 'unseen', S.hideSeen, 'hideSeen', 'hideSeenNote') + to('hidden', 'ban', 'hidden', '', (S.hidden || []).length), 'hiding')
+      + group(toggle('noPreviews', 'still', S.noPreviews, 'noPreviews', 'noPreviewsNote') + toggle('phoneFront', 'home', S.phoneFront, 'phoneFront', 'phoneFrontNote'), 'looking');
+  },
+  sLooks: function () {
+    return group(seg('theme', 'moon', 'theme', [['auto', w('byPhone')], ['dark', w('night')], ['light', w('light')]]) + seg('zoom', 'text', 'zoom', CHOICES.zoom[2]()) + seg('keyboard', 'keys', 'keyboard', CHOICES.keyboard[2]()))
+      + group(row('collapse', 'expand', w('tubeBar'), { note: w('hideNote') }) + choice('app'));
+  },
+  setCar: function () {
+    return group(seg('qCar', 'hd', 'qCar', heights()) + toggle('carFront', 'home', S.carFront, 'carFront', 'carFrontNote') + toggle('carMedia', 'wheel', S.carMedia, 'carMedia', 'carMediaNote'))
+      + group(toggle('carSound', 'car', S.carSound, 'carSound', 'carSoundNote') + (S.carSound ? row('choose', 'blue', w('carDevice'), { arg: 'car', value: S.carName || w('carPick'), go: true }) : ''));
+  },
+  sSafety: function () { return group((hostOf(S.url) === 'youtube.com' ? toggle('site', 'shield', S.siteOn, 'tubeShield') : '') + toggle('shields', 'shield', S.shields, 'shields') + listsRow()) + group((S.forget ? toggle('forget', 'mask', S.forget, 'forget', 'forgetNote') : '') + clearRow()); },
+  sHelp: function () { return (App.crash() ? group(crashRows()) : '') + group(to('check', 'pulse', 'check', 'checkNote') + row('reload', 'reload', w('reload')) + row('copyDiary', 'copy', w('copyDiary'), { note: w('diaryNote') })) + version(); }
+};
+function listsRow() { return row('update', 'reload', w(updating ? 'updating' : 'update'), { note: S.listsAt ? w('updatedAt') + new Date(S.listsAt).toLocaleDateString(arabic ? 'ar-u-nu-latn-ca-gregory' : 'en', { day: 'numeric', month: 'long', year: 'numeric' }) : w('builtIn') }); }
+function clearRow() { return row('clear', 'trash', w('clear'), { bad: true, note: w(clearArmed ? 'clearSure' : 'clearNote') }); }
 function tubeSettings() {
-  return level('settings', (App.crash() ? group(crashRows()) : '')
-    + group(choice('theme') + (S.car ? choice('qCar') : choice('qWifi') + choice('qData')) + choice('captions') + (S.car ? '' : toggle('floating', 'pip', S.floating, 'floating', 'floatingNote')) + toggle('sponsor', 'skip', S.sponsor, 'sponsor', 'sponsorNote') + voicesRow())
-    + group(toggle('noShorts', 'bolt', S.noShorts, 'noShorts', 'noShortsNote') + toggle('hideSeen', 'unseen', S.hideSeen, 'hideSeen', 'hideSeenNote') + to('hidden', 'ban', 'hidden', '', (S.hidden || []).length), 'front')
-    + group((S.car ? toggle('carFront', 'home', S.carFront, 'carFront', 'carFrontNote') : to('setCar', 'car', 'inCar') + to('check', 'pulse', 'check', 'checkNote')) + to('setMore', 'gear', 'advanced'))
-    + version());
+  var dash = function (k) { return w(k) + ': \u2068' + valueOf(k === 'wifiShort' ? 'qWifi' : 'qData') + '\u2069'; }, cat = function (name, icon, words) { return row('panel', icon, w(name), { arg: name, note: words, go: true }); };
+  if (S.car) return level('settings', '<div class="cols">' + choice('qCar') + sleepRow() + voicesRow(true) + toggle('sponsor', 'skip', S.sponsor, 'sponsor') + toggle('carFront', 'home', S.carFront, 'carFront') + row('choose', 'captions', w('capRow'), { arg: 'captions', value: valueOf('captions'), go: true }) + choice('theme') + to('setMore', 'gear', 'advanced') + '</div>' + (App.crash() ? '<div style="height:12px"></div>' + group(crashRows()) : ''));
+  return level('settings', '<label class="seek2">' + svg('search') + '<input id="seek" type="search" autocomplete="off" enterkeyhint="search" aria-label="' + w('findSet') + '" placeholder="' + w('findSet') + '"></label><div id="hits" hidden></div><div id="cats">'
+    + group(cat('sQuality', 'hd', dash('wifiShort') + '، ' + dash('dataShort')) + cat('sPlayer', 'play', w('sPlayerNote')) + cat('sMusic', 'voices', S.model === 'ready' ? w('exact') + ': ' + w(S.strongOn ? 'strongOnes' : 'strongOff') : w('notHere')))
+    + group(cat('sLists', 'subs', w('sListsNote')) + cat('sLooks', 'moon', valueOf('theme') + '، ' + valueOf('zoom')))
+    + group(cat('setCar', 'car', w('setCarNote')))
+    + group(cat('sSafety', 'shield', w(S.siteOn && S.shields ? 'shieldWorks' : 'shieldRests')) + cat('sHelp', 'pulse', w('sHelpNote'))) + '</div>');
 }
-function carSettings() {
-  return level('inCar', group(choice('qCar') + toggle('carFront', 'home', S.carFront, 'carFront', 'carFrontNote') + toggle('carMedia', 'wheel', S.carMedia, 'carMedia', 'carMediaNote'))
-    + group(toggle('carSound', 'car', S.carSound, 'carSound', 'carSoundNote') + (S.carSound ? row('choose', 'blue', w('carDevice'), { arg: 'car', value: S.carName || w('carPick'), go: true }) : '')));
+/* ---------- looking for a setting ---------- */
+var sought = '';
+/** The page was drawn anew: what is being typed goes on. */
+function sizeSeek() { if (panel === 'settings' && sought && $('seek')) { $('seek').value = sought; $('seek').focus(); } }
+function plainWords(t) { return String(t).toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); }
+function hits() {
+  if (!$('hits')) return;
+  var words = plainWords(sought).trim().split(/\s+/).filter(Boolean), h = '', pen = document.createElement('div');
+  if (words.length) Object.keys(SETS).forEach(function (name) {
+    pen.innerHTML = SETS[name]();
+    var mine = [].filter.call(pen.querySelectorAll('.group>*'), function (e) { var t = plainWords(e.textContent + ' ' + w(name)); return words.every(function (x) { return t.indexOf(x) >= 0; }); });
+    if (mine.length) h += '<span class="where">' + w(name) + '</span><div class="group">' + mine.map(function (e) { return e.outerHTML; }).join('') + '</div>';
+  });
+  $('hits').hidden = !words.length;
+  $('cats').hidden = !!words.length;
+  put('hits', words.length ? h || '<p class="note" style="margin:20px 16px">' + w('noSet') + '</p>' : '');
 }
+document.addEventListener('input', function (e) { if (e.target.id === 'seek') { sought = e.target.value; hits(); } });
+/** The car's further settings. */
 function moreSettings() {
-  return level('advanced', group(choice('fill') + choice('plain') + (S.car ? '' : toggle('thrift', 'ear', S.thrift, 'thrift', 'thriftNote') + toggle('slides', 'sun', S.slides, 'slides', 'slidesNote') + choice('lockButton') + row('phoneSound', 'wave', w('phoneSound'), { note: w('phoneSoundNote') }))
-      + (S.model === 'ready' ? removeRow() : ''), 'video')
-    + group((S.car ? '' : toggle('phoneFront', 'home', S.phoneFront, 'phoneFront', 'phoneFrontNote')) + toggle('noPreviews', 'still', S.noPreviews, 'noPreviews', 'noPreviewsNote'), 'checkLists')
-    + group(choice('zoom') + choice('keyboard'), 'pages')
-    + group(toggle('shields', 'shield', S.shields, 'shields')
-      + row('update', 'reload', w(updating ? 'updating' : 'update'), { note: S.listsAt ? w('updatedAt') + new Date(S.listsAt).toLocaleDateString(arabic ? 'ar-u-nu-latn-ca-gregory' : 'en', { day: 'numeric', month: 'long', year: 'numeric' }) : w('builtIn') })
-      + (S.forget ? toggle('forget', 'mask', S.forget, 'forget', 'forgetNote') : '') + row('clear', 'trash', w('clear'), { bad: true, note: w(clearArmed ? 'clearSure' : 'clearNote') }), 'privacy')
-    + group(choice('app') + row('copyDiary', 'copy', w('copyDiary'), { note: w('diaryNote') }), 'more'));
+  return level('advanced', group(choice('fill') + choice('plain') + toggle('carMedia', 'wheel', S.carMedia, 'carMedia', 'carMediaNote') + toggle('noShorts', 'bolt', S.noShorts, 'noShorts', 'noShortsNote') + toggle('hideSeen', 'unseen', S.hideSeen, 'hideSeen', 'hideSeenNote') + to('hidden', 'ban', 'hidden', '', (S.hidden || []).length) + toggle('noPreviews', 'still', S.noPreviews, 'noPreviews', 'noPreviewsNote'))
+    + group(choice('zoom') + choice('keyboard') + (S.model === 'ready' ? removeRow() : ''), 'pages')
+    + group(toggle('shields', 'shield', S.shields, 'shields') + listsRow() + clearRow(), 'privacy')
+    + group(choice('app') + row('copyDiary', 'copy', w('copyDiary'), { note: w('diaryNote') }), 'more') + version());
+}
+/* ---------- "You": what was watched, the lists, and the way to the settings ---------- */
+function mePage() {
+  var seen = read('history', []).filter(function (x) { return videoOf(x.u); }).slice(0, 12), over = function (icon, name, path, words) { return row('over', icon, w(name), { arg: path, note: words, go: true }); };
+  return '<div class="page"><header><h1>' + w('me') + '</h1><button class="hop" style="margin:0 -10px" aria-label="' + w('searchShort') + '" data-do="search">' + svg('search') + '</button></header>'
+    + (S.guest ? group(row('place', 'me', w('signIn'), { arg: '/feed/library', note: w('signInNote'), go: true })) + '<div style="height:16px"></div>' : '')
+    + (seen.length ? '<div class="mine"><div class="head"><h2>' + w('historyShort') + '</h2>' + (S.guest ? '' : '<button data-do="over" data-arg="/feed/history">' + w('seeAll') + '</button>') + '</div><div class="reel">' + seen.map(film).join('') + '</div></div>' : '')
+    + group((S.guest ? '' : over('playlist', 'lists', '/feed/playlists') + over('clock', 'later', '/playlist?list=WL') + (seen.length ? '' : over('history', 'historyShort', '/feed/history'))) + row('panel', 'nextList', w('queue'), { arg: 'queue', value: (S.queue || []).length || '', go: true }) + (S.guest ? '' : row('place', 'me', w('myPage'), { arg: '/feed/library', note: w('myPageNote'), go: true })))
+    + group(sleepRow() + row('panel', 'gear', w('settings'), { arg: 'settings', go: true })) + '</div>';
 }
 /* ---------- the app tries itself ---------- */
 var checked = null, CHECKS = {
@@ -1058,20 +1172,15 @@ function checkPage() {
 }
 function settingsPage() {
   if (S.app === 'youtube') return tubeSettings();
-  var crash = App.crash(), tube = false;
   return '<div class="page"><header><h1>' + w('settings') + '</h1></header>'
-    + group(choice('app') + (tube ? '' : row('choose', 'home', w('start'), { arg: 'start', value: startName(), go: true }) + choice('engine')) + choice('theme'))
+    + group(choice('app') + row('choose', 'home', w('start'), { arg: 'start', value: startName(), go: true }) + choice('engine') + choice('theme'))
     + group(choice('fill') + (S.car ? '' : toggle('floating', 'pip', S.floating, 'floating', 'floatingNote')) + choice('qWifi') + choice('qData') + toggle('thrift', 'ear', S.thrift, 'thrift', 'thriftNote') + (S.car ? '' : toggle('slides', 'sun', S.slides, 'slides', 'slidesNote'))
-      + toggle('sponsor', 'skip', S.sponsor, 'sponsor', 'sponsorNote') + (tube ? choice('captions') + voicesRow() + (S.model === 'ready' ? removeRow() : '') + choice('plain') + (S.car ? '' : choice('lockButton') + row('phoneSound', 'wave', w('phoneSound'), { note: w('phoneSoundNote') })) : ''), 'video')
-    + (tube ? group(toggle('noShorts', 'bolt', S.noShorts, 'noShorts', 'noShortsNote') + toggle('hideSeen', 'unseen', S.hideSeen, 'hideSeen', 'hideSeenNote')
-      + row('panel', 'ban', w('hidden'), { arg: 'hidden', value: (S.hidden || []).length || '', go: true }) + toggle('noPreviews', 'still', S.noPreviews, 'noPreviews', 'noPreviewsNote'), 'front') : '')
-    + (tube ? group(choice('qCar') + toggle('carFront', 'home', S.carFront, 'carFront', 'carFrontNote') + (S.car ? '' : toggle('carMedia', 'wheel', S.carMedia, 'carMedia', 'carMediaNote')) + (S.car ? '' : toggle('carSound', 'car', S.carSound, 'carSound', 'carSoundNote') + (S.carSound ? row('choose', 'blue', w('carDevice'), { arg: 'car', value: S.carName || w('carPick'), go: true }) : '')), 'inCar') : '')
-    + group(choice('zoom') + (tube ? '' : toggle('dark', 'moonPage', S.dark, 'darkSites')) + choice('keyboard'), 'pages')
+      + toggle('sponsor', 'skip', S.sponsor, 'sponsor', 'sponsorNote'), 'video')
+    + group(choice('zoom') + toggle('dark', 'moonPage', S.dark, 'darkSites') + choice('keyboard'), 'pages')
     + group(toggle('shields', 'shield', S.shields, 'shields')
-      + row('update', 'reload', w(updating ? 'updating' : 'update'), { note: S.listsAt ? w('updatedAt') + new Date(S.listsAt).toLocaleDateString(arabic ? 'ar-u-nu-latn-ca-gregory' : 'en', { day: 'numeric', month: 'long', year: 'numeric' }) : w('builtIn') })
-      + (tube && !S.forget ? '' : toggle('forget', 'mask', S.forget, 'forget', 'forgetNote')) + row('clear', 'trash', w('clear'), { bad: true, note: w(clearArmed ? 'clearSure' : 'clearNote') }), 'privacy')
-    + group((S.car || tube ? '' : row('defaultBrowser', 'globe', w('makeDefault'))) + row('copyDiary', 'copy', w('copyDiary'), { note: w('diaryNote') })
-      + (crash ? row('copyCrash', 'bug', w('copyCrash'), { note: w('crash') }) + row('dropCrash', 'trash', w('dropCrash')) : ''), 'more')
+      + listsRow() + toggle('forget', 'mask', S.forget, 'forget', 'forgetNote') + clearRow(), 'privacy')
+    + group((S.car ? '' : row('defaultBrowser', 'globe', w('makeDefault'))) + row('copyDiary', 'copy', w('copyDiary'), { note: w('diaryNote') })
+      + crashRows(), 'more')
     + '<p class="note" style="margin:24px 16px 0">' + w('name') + ' <bdi>' + esc(S.version || '') + '</bdi><br>' + w('aboutNote') + '</p></div>';
 }
 function hiddenPage() {
@@ -1083,12 +1192,13 @@ function hiddenPage() {
 }
 function queuePage() {
   var q = S.queue || [];
-  return '<div class="page"><header><h1>' + w('queue') + '</h1></header>' + (q.length ? group(q.map(function (x, i) {
+  return '<div class="page"><header>' + b('back', svg('back'), 'back', ' class="hop flip"') + '<h1>' + w('queue') + '</h1></header>' + (q.length ? group(q.map(function (x, i) {
     return '<div class="row queued"><button class="t hit" data-do="queuePlay" data-arg="' + esc(x.i) + '"><span class="frame still"><img src="https://i.ytimg.com/vi/' + esc(x.i) + '/mqdefault.jpg" alt=""></span><span class="t two" dir="auto">' + esc(x.t || x.i) + '</span></button>'
       + (i ? '<button class="x" aria-label="' + w('sooner') + '" data-do="sooner" data-arg="' + i + '">' + svg('above') + '</button>' : '') + '<button class="x" aria-label="' + w('remove') + '" data-do="unqueue" data-arg="' + i + '">' + svg('stop') + '</button></div>';
   }).join('')) + '<p class="note" style="margin:14px 4px">' + w('queueNote') + '</p>' + group(row('queueClear', 'trash', w('queueClear'))) : '<p class="note" style="margin:0 4px">' + w('queueNone') + '</p>') + '</div>';
 }
-var PAGES = { setCar: carSettings, setMore: moreSettings, check: checkPage, queue: queuePage, hidden: hiddenPage, search: searchPage, history: historyPage, tabs: tabsPage, settings: settingsPage, choose: choosePage };
+var PAGES = { me: mePage, setMore: moreSettings, check: checkPage, queue: queuePage, hidden: hiddenPage, search: searchPage, history: historyPage, tabs: tabsPage, settings: settingsPage, choose: choosePage };
+Object.keys(SETS).forEach(function (name) { PAGES[name] = function () { return level(name, SETS[name]()); }; });
 
 /* ---------- sheets ---------- */
 function favourite() { return tiles.findIndex(function (t) { return t.u === S.url; }); }
@@ -1157,12 +1267,30 @@ function offerSheet() {
   }); });
   el.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 })();
+/** The name of a menu, and the way back to the one it was opened from. */
+function head(title) { return '<div class="head2">' + (via ? b('back', svg('back'), 'back', ' class="flip"') : '') + '<h2>' + w(title) + '</h2></div>'; }
+/** What the gear over a video opens. */
+function moreSheet() {
+  var rate = S.now && S.now.rate || 1, open1 = function (icon, title, arg, value) { return row('panel', icon, w(title), { arg: arg, value: value, go: true }); };
+  return head('videoSet') + group(qualityRow() + open1('captions', 'capRow', 'caps', valueOf('captions')) + open1('speed', 'speed', 'speed', rate === 1 ? w('usual') : '\u2066' + rate + 'x\u2069') + open1('timer', 'sleep', 'sleepy', sleepText()) + open1('repeat', 'repeat', 'again', againText() || w('againOff'))
+      + (S.decked ? '' : voicesRow(true)) + toggle('soundOnly', 'phones', S.soundOnly, 'soundOnly', 'soundOnlyNote'))
+    + group(row('pip', 'pip', w('pipNow')) + ((S.queue || []).length ? open1('nextList', 'queue', 'queue', S.queue.length) : '') + row('plainHere', 'nomusic', w('plain')) + row('share', 'share', w('share')) + (S.now && S.now.artist && !/youtube\.com$/.test(S.now.artist) ? row('hideThis', 'ban', w('hideChannel'), { note: S.now.artist }) : '') + open1('gear', 'allSettings', 'settings'));
+}
+function speedSheet() {
+  var rate = S.now && S.now.rate || 1;
+  return head('speed') + group([.25, .5, .75, 1, 1.25, 1.5, 1.75, 2].map(function (x) { return radio('speed', x, x === rate, x === 1 ? w('usual') : '\u2066' + x + 'x\u2069'); }).join(''));
+}
+function choicesSheet(what, title) {
+  return head(title) + group(CHOICES[what][2]().map(function (o) { return radio(what === 'captions' ? 'capsTo' : what, o[0], String(o[0]) === now(what), o[1], o[2]); }).join('')) + '<p class="note" style="margin:10px 4px 0">' + w(CHOICES[what][3]) + '</p>';
+}
+function sleepySheet() { return choicesSheet('sleep', 'sleep'); }
+function capsSheet() { return choicesSheet('captions', 'capRow'); }
 function againText() { var a = S.again || {}; return a.mode === 'all' ? w('againAll') : a.mode === 'part' ? '\u2068' + clock(a.from) + '\u2069 – \u2068' + clock(a.to) + '\u2069' : ''; }
 function againSheet() {
   var a = S.again || { mode: 'off' }, step = function (which, at) {
     return '<div class="step"><span><small>' + w(which) + '</small><b class="num">' + clock(at) + '</b></span><button aria-label="' + w('earlierS') + '" data-do="again" data-arg="' + which + '-1">' + svg('minus') + '</button><button aria-label="' + w('laterS') + '" data-do="again" data-arg="' + which + '+1">' + svg('plus') + '</button><button class="set" data-do="again" data-arg="' + which + '">' + w('here') + '</button></div>';
   };
-  return '<h2 style="margin:0 4px 12px">' + w('repeat') + '</h2>' + group(radio('again', 'off', a.mode === 'off', w('againOff')) + radio('again', 'all', a.mode === 'all', w('againAll')) + radio('again', 'part', a.mode === 'part', w('againPart'), a.mode === 'part' ? '' : w('againPartNote')))
+  return head('repeat') + group(radio('again', 'off', a.mode === 'off', w('againOff')) + radio('again', 'all', a.mode === 'all', w('againAll')) + radio('again', 'part', a.mode === 'part', w('againPart'), a.mode === 'part' ? '' : w('againPartNote')))
     + (a.mode === 'part' ? group(step('from', a.from) + step('to', a.to)) + '<p class="note" style="margin:10px 4px 0">' + w('againNote') + '</p>' : '');
 }
 /** The quality from the menu: what this video has. It counts for the network, or the car, from then on. */
@@ -1173,12 +1301,12 @@ function qualityRow() {
 }
 function qualitySheet() {
   var l = levelsNow(), set = S[S.qFor];
-  if (!l) return '';
+  if (!l) return S.car ? '' : head('qOne') + '<p class="note" style="margin:0 4px 8px">' + w('qWait') + '</p>';
   // one that is set and that this video hasn't is met by the next below it
   var order = Object.keys(LINES), chosen = set === 'auto' ? 'auto' : l.have.filter(function (x) { return order.indexOf(x) <= order.indexOf(set); })[0] || l.have[l.have.length - 1];
   var one = function (k, name) { return '<button role="radio" aria-checked="' + (k === chosen) + '"' + (k === chosen ? ' class="on"' : '') + ' data-do="qualityTo" data-arg="' + k + '">' + name + '</button>'; };
-  return '<h2 style="margin:4px 4px 4px">' + w('qOne') + '</h2><p class="note" style="margin:0 4px 14px">' + w('qNow') + ' <bdi>' + (LINES[l.now] || '') + '</bdi>، ' + w('qMost') + ' <bdi>' + LINES[l.have[0]] + '</bdi></p><div class="levels" role="radiogroup">'
-    + one('auto', w('auto')) + l.have.map(function (k) { return one(k, LINES[k]); }).join('') + '</div><p class="note" style="margin:14px 4px 0">' + w('auto') + ': ' + w('qAuto') + '</p>';
+  return head('qOne') + '<p class="note" style="margin:0 4px 14px">' + w('qNow') + ' <bdi>' + (LINES[l.now] || '') + '</bdi>، ' + w('qMost') + ' <bdi>' + LINES[l.have[0]] + '</bdi></p>' + (S.car ? '' : group(radio('qualityTo', 'auto', chosen === 'auto', w('auto'), w('qAuto')) + l.have.map(function (k) { return radio('qualityTo', k, k === chosen, '\u2066' + LINES[k] + '\u2069'); }).join('')) + '<!--')+ '<div class="levels" role="radiogroup">'
+    + one('auto', w('auto')) + l.have.map(function (k) { return one(k, LINES[k]); }).join('') + '</div><p class="note" style="margin:14px 4px 0">' + w('auto') + ': ' + w('qAuto') + '</p>' + (S.car ? '' : '-->');
 }
 /** The switch, or the way to what it needs. */
 function voicesRow(brief) {
@@ -1208,19 +1336,9 @@ function modelSheet() {
     + (busy ? fetchLine(S.model === 'open', S.modelAt || 0) + act('stop', 'modelStop') : '<p class="note" style="margin:0 4px 18px">' + w(no || 'modelCost').replace('{n}', S.modelSize || 42) + '</p>' + act('get', no ? 'tryAgain' : 'modelGet', true));
 }
 function queueRow() { return (S.queue || []).length ? row('panel', 'queue', w('queue'), { arg: 'queue', value: S.queue.length, go: true }) : ''; }
-/** The phone's menu: what is wanted while watching, or else while looking around. Everything else is one press further. */
-function tubeShort() {
-  var rest = '<div class="ends">' + row('panel', 'dots', w('menuMore'), { arg: 'rest' }) + row('panel', 'gear', w('settings'), { arg: 'settings' }) + '</div>';
-  if (S.again) return group(qualityRow() + row('panel', 'repeat', w('repeat'), { arg: 'again', value: againText(), go: true }) + toggle('soundOnly', 'phones', S.soundOnly, 'soundOnly') + voicesRow(true) + sleepRow() + row('share', 'share', w('share')) + queueRow() + rest);
-  return group((!S.offer && S.last ? row('goOn', 'play', w('goOnLast'), { note: S.last.title }).replace('<small>', '<small class="cut" dir="auto">') : '') + queueRow() + row('voice', 'mic', w('voice')) + sleepRow() + row('reload', 'reload', w('reload')) + rest);
-}
-function restSheet() {
-  return group((S.again ? row('plainHere', 'nomusic', w('plain')) + row('voice', 'mic', w('voice')) + row('reload', 'reload', w('reload')) : '') + toggle('floating', 'pip', S.floating, 'floating') + toggle('site', 'shield', S.siteOn, 'tubeShield')
-    + row('collapse', 'expand', w('hide'), { note: w('hideNote') }) + row('app', 'windows', w('toFull'), { arg: 'browser', note: w('fullNote') }));
-}
 function tubeMenu() {
   var here = hostOf(S.url) === 'youtube.com' || !S.url;
-  if (!S.car && here) return tubeShort();
+  if (!S.car && here) return moreSheet();
   var video = S.again ? group(qualityRow() + row('panel', 'repeat', w('repeat'), { arg: 'again', value: againText(), go: true }) + (S.car ? '' : toggle('soundOnly', 'phones', S.soundOnly, 'soundOnly', 'soundOnlyNote')) + voicesRow(S.car) + (S.car ? '' : row('plainHere', 'nomusic', w('plain')) + row('share', 'share', w('share'))) + queueRow()) : '';
   if (here && !S.again && (!S.offer && S.last || queueRow())) video = group((!S.offer && S.last ? row('goOn', 'play', w('goOnLast'), { note: S.last.title }).replace('<small>', '<small class="cut" dir="auto">') : '') + queueRow());
   return (here ? '' : who(S.url, S.title)) + video + group((here ? toggle('site', 'shield', S.siteOn, 'tubeShield') : row('copy', 'copy', w('copyLink')) + (S.car ? '' : row('share', 'share', w('share'))))
@@ -1296,7 +1414,7 @@ function voiceSheet() {
     + (bad && heard.how !== 'none' ? '<button class="act main" data-do="voice">' + w('tryAgain') + '</button>' : '')
     + '<div class="chips">' + [['ar-SA', 'العربية'], ['en-US', 'English']].map(function (l) { return '<button class="' + (l[0] === tongue ? 'on' : '') + '" data-do="tongue" data-arg="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div></div>';
 }
-var SHEETS = { rest: restSheet, share: shareSheet, quality: qualitySheet, model: modelSheet, plain: plainSheet, offer: offerSheet, again: againSheet, voice: voiceSheet, menu: menuSheet, shield: shieldSheet, link: linkSheet, ask: askSheet };
+var SHEETS = { more: moreSheet, speed: speedSheet, sleepy: sleepySheet, caps: capsSheet, share: shareSheet, quality: qualitySheet, model: modelSheet, plain: plainSheet, offer: offerSheet, again: againSheet, voice: voiceSheet, menu: menuSheet, shield: shieldSheet, link: linkSheet, ask: askSheet };
 
 /* a sheet on the phone goes away the way it came */
 (function () {
@@ -1377,7 +1495,7 @@ function startTyping(name) {
   typed = ''; found = null; layer = letters; open(name);
   if (S.ownKeyboard) return;
   $('real').value = '';
-  $('real').placeholder = w(name === 'find' ? 'find' : 'search');
+  $('real').placeholder = w(name === 'find' ? 'find' : S.app === 'youtube' ? 'searchTube' : 'search');
   $('real').focus();
 }
 function address(text) {
@@ -1404,7 +1522,7 @@ function closePanel() {
   if (panel === 'voice') run('voiceStop');
   if (panel === 'offer') run('noOffer');
   if (panel === 'check') run('check', 'stop');
-  found = null; panel = ''; editing = false; $('real').blur(); draw(); }
+  found = null; panel = via = ''; editing = false; $('real').blur(); draw(); }
 $('real').addEventListener('input', function () {
   typed = this.value;
   if (panel === 'find') { found = [0, 0]; run('find', typed); }
@@ -1447,12 +1565,29 @@ var acts = {
   target: function (k) { target = k; draw(); },
   voice: function () { target = S.app === 'youtube' || hostOf(S.url) === 'youtube.com' ? 'youtube' : engine; $('real').blur(); heard = { how: '', words: '' }; open('voice'); run('voice', tongue); },
   tongue: function (l) { tongue = l; App.put('tongue', l); acts.voice(); },
-  panel: open, choose: choose,
+  panel: function (name) {
+    if (name === 'settings') fromMe = panel === 'me';
+    if (name === 'queue') fromMe = panel === 'me';
+    var last = SHEETS[name] && /^(more|menu)$/.test(panel) ? panel : '';
+    open(name);
+    if ((via = last)) draw();
+  },
+  choose: choose,
+  me: function () { if (panel === 'me') { $('body').scrollTo({ top: 0, behavior: 'smooth' }); return; } if (panel) closePanel(); via = ''; open('me'); },
+  over: function (path) { closePanel(); run('over', path); },
+  speed: function (x) { if (S.now) S.now.rate = +x; closePanel(); run('speed', x); },
+  capsTo: function (how) { S.captions = how; closePanel(); run('set', 'captions=' + how); },
+  hideThis: function () { var was = JSON.stringify(S.hidden || []), n = S.now.artist; closePanel(); hide({ k: 'channel', n: n }); done(w('channelGone'), function () { run('set', 'hidden=' + was); }); },
   sleep: function (v) { closePanel(); run('sleep', v); run('toast', v === '0' ? w('sleepUnset') : v === 'end' ? w('sleepSetEnd') : w('sleepSet').replace('%', v)); },
   strip: function () { stripOpen = !stripOpen; wakeStage(); drawStage(); },
   goBack: function () { closePanel(); run('back'); },
   scroll: function (way) { wakeNav(); if (panel) { $(SHEETS[panel] ? 'sheet' : 'body').scrollBy(0, way * 300); } else run('scroll', way); },
-  place: function (path) { closePanel(); run('tubeGo', path); },
+  place: function (path) {
+    // from one of our pages back to what lies under it: that stays as it was
+    var there = PAGES[panel] && pathOf(S.url) === path && hostOf(S.url) === 'youtube.com';
+    closePanel();
+    if (!there) run('tubeGo', path);
+  },
   goOn: function () { panel = ''; draw(); run('goOn'); },
   exit: function () { closePanel(); run('exit'); },
   noOffer: function () { if (panel === 'offer') closePanel(); else run('noOffer'); },
@@ -1524,7 +1659,7 @@ var acts = {
   findPrev: function () { run('findNext', false); },
   findNext: function () { if (found) run('findNext', true); else submit(); }
 };
-['start', 'theme', 'fill', 'zoom', 'keyboard', 'dark', 'shields', 'forget', 'floating', 'qWifi', 'qData', 'qCar', 'thrift', 'noShorts', 'sponsor', 'slides', 'captions', 'plain', 'lockButton', 'hideSeen', 'noPreviews', 'carMedia', 'carFront'].forEach(function (k) { acts[k] = function (v) { run('set', k + '=' + v); }; });
+['start', 'theme', 'fill', 'zoom', 'keyboard', 'dark', 'shields', 'forget', 'floating', 'qWifi', 'qData', 'qCar', 'thrift', 'noShorts', 'sponsor', 'slides', 'captions', 'plain', 'deck', 'hideSeen', 'noPreviews', 'carMedia', 'carFront'].forEach(function (k) { acts[k] = function (v) { run('set', k + '=' + v); }; });
 document.addEventListener('click', function (e) {
   var el = e.target.closest('[data-do]');
   if (el) acts[el.dataset.do](el.dataset.arg);
@@ -1546,13 +1681,15 @@ window.UI = {
     if (moved && S.car) { stripOpen = false; wakeNav(); wakeStage(); }
     // a phone on its side is still a phone: YouTube's app keeps its bar at the bottom
     if (S.app === 'youtube' && !S.car) S.rail = false;
-    if (moved) { field = ''; if (/^(shield|find|link|again|offer|plain|model|quality)$/.test(panel)) { panel = ''; found = null; } }
+    if (moved) { field = ''; if (/^(shield|find|link|again|offer|plain|model|quality|more|speed|sleepy|caps)$/.test(panel)) { panel = ''; found = null; } }
     remember();
     // the car has no room for a card
     if (S.offer && S.last && S.car && S.app === 'youtube' && !panel && !field && pathOf(S.url) === '/' && offeredAt !== S.last.url) { offeredAt = S.last.url; return open('offer'); }
     if (!S.offer) offeredAt = '';
     draw();
   },
+  /** One of the buttons over the video on the phone. */
+  deck: function (what) { if (field) return; if (panel) closePanel(); open(what); },
   touched: function () { if (S.car) wakeNav(); },
   voice: function () { if (panel) closePanel(); field = ''; acts.voice(); },
   pickCar: function () { choose('car'); },

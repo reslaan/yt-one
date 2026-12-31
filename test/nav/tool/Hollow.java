@@ -20,10 +20,11 @@ public final class Hollow {
         final boolean isInterface = (r.getAccess() & Opcodes.ACC_INTERFACE) != 0;
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         r.accept(new ClassVisitor(Opcodes.ASM9, w) {
-            private String owner;
+            private String owner, above;
 
             @Override public void visit(int v, int access, String name, String sig, String up, String[] is) {
                 owner = name;
+                above = up;
                 super.visit(Opcodes.V1_8, isInterface ? access : access & ~(Opcodes.ACC_FINAL | Opcodes.ACC_ABSTRACT), name, sig, up, is);
             }
 
@@ -38,18 +39,31 @@ public final class Hollow {
                 if (name.equals("<init>")) return new MethodVisitor(Opcodes.ASM9, m) {
                     private boolean over;
 
-                    // the call of the class above stays, and then it would throw
-                    @Override public void visitTypeInsn(int op, String type) {
+                    // only the call of the class above stays: what follows would throw in the SDK's jar, and do real work in a whole one
+                    @Override public void visitMethodInsn(int op, String o, String n, String t, boolean i) {
                         if (over) return;
-                        if (op == Opcodes.NEW && type.equals("java/lang/RuntimeException")) {
-                            over = true;
+                        super.visitMethodInsn(op, o, n, t, i);
+                        if (op == Opcodes.INVOKESPECIAL && n.equals("<init>") && (o.equals(above) || o.equals(owner))) {
                             super.visitInsn(Opcodes.RETURN);
-                        } else super.visitTypeInsn(op, type);
+                            over = true;
+                        }
                     }
 
+                    @Override public void visitTypeInsn(int op, String type) { if (!over) super.visitTypeInsn(op, type); }
                     @Override public void visitInsn(int op) { if (!over) super.visitInsn(op); }
                     @Override public void visitLdcInsn(Object v) { if (!over) super.visitLdcInsn(v); }
-                    @Override public void visitMethodInsn(int op, String o, String n, String t, boolean i) { if (!over) super.visitMethodInsn(op, o, n, t, i); }
+                    @Override public void visitIntInsn(int op, int v) { if (!over) super.visitIntInsn(op, v); }
+                    @Override public void visitVarInsn(int op, int v) { if (!over) super.visitVarInsn(op, v); }
+                    @Override public void visitFieldInsn(int op, String o, String n, String t) { if (!over) super.visitFieldInsn(op, o, n, t); }
+                    @Override public void visitInvokeDynamicInsn(String n, String t, org.objectweb.asm.Handle h, Object... a) { if (!over) super.visitInvokeDynamicInsn(n, t, h, a); }
+                    @Override public void visitJumpInsn(int op, org.objectweb.asm.Label l) { if (!over) super.visitJumpInsn(op, l); }
+                    @Override public void visitIincInsn(int v, int by) { if (!over) super.visitIincInsn(v, by); }
+                    @Override public void visitTableSwitchInsn(int a, int b, org.objectweb.asm.Label d, org.objectweb.asm.Label... l) { if (!over) super.visitTableSwitchInsn(a, b, d, l); }
+                    @Override public void visitLookupSwitchInsn(org.objectweb.asm.Label d, int[] k, org.objectweb.asm.Label[] l) { if (!over) super.visitLookupSwitchInsn(d, k, l); }
+                    @Override public void visitMultiANewArrayInsn(String t, int n) { if (!over) super.visitMultiANewArrayInsn(t, n); }
+                    @Override public void visitTryCatchBlock(org.objectweb.asm.Label a, org.objectweb.asm.Label b, org.objectweb.asm.Label c, String t) {}
+                    @Override public void visitLocalVariable(String n, String t, String g, org.objectweb.asm.Label a, org.objectweb.asm.Label b, int i) {}
+                    @Override public void visitLineNumber(int n, org.objectweb.asm.Label l) {}
                     @Override public void visitFrame(int t, int n, Object[] l, int s, Object[] k) {}
                 };
                 m.visitCode();

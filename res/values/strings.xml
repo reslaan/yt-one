@@ -13,8 +13,6 @@
     <string name="no_link">No link found</string>
     <string name="sent">Opened in YT One</string>
     <string name="go_on">Go on with the last video</string>
-    <string name="back10">10 seconds back</string>
-    <string name="ahead10">10 seconds ahead</string>
     <string name="repeat">Repeat</string>
     <string name="cut_go">Last video</string>
     <string name="cut_voice">Search by voice</string>
@@ -26,6 +24,7 @@
     <string name="tab_queue">Go on</string>
     <string name="tab_feed">For you</string>
     <string name="tab_past">Watched</string>
+    <string name="speak">Search by voice</string>
     <string name="search">Search</string>
     <string name="more">More</string>
     <string name="all_channels">All channels</string>

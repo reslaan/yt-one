@@ -3,15 +3,16 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 JAR=${ANDROID_JAR:-/home/claude/dl/android-35.jar}
+# or, from Maven Central, org.robolectric:android-all for 15 and 14: the code comes out the same
 # this aapt is too old to read the resources of android-35.jar
 RES_JAR=${ANDROID_RES_JAR:-/home/claude/dl/android-34.jar}
 rm -rf build/apk build/gen build/obj && mkdir -p build/gen build/obj build/apk build/t
-javac -nowarn -d build/t src/com/reslan/dera/filter/*.java src/com/reslan/dera/Links.java src/com/reslan/dera/IconLinks.java tools/*.java test/*.java
+javac -nowarn -d build/t src/com/reslan/ytone/filter/*.java src/com/reslan/ytone/Links.java src/com/reslan/ytone/IconLinks.java tools/*.java test/*.java
 java -cp build/t CompileLists assets/filters.bin lists/{easylist,easyprivacy,Liste_AR,easylist-cookies,filters,quick-fixes}.txt
 java -cp build/t EngineTest assets/filters.bin | tail -1
-java -cp build/t com.reslan.dera.LinksTest
+java -cp build/t com.reslan.ytone.LinksTest
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I "$RES_JAR"
-javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR" -d build/obj $(find src vendor/onnxruntime build/gen -name '*.java')
+javac -nowarn -Xlint:-options --release 8 -cp "$JAR" -d build/obj $(find src vendor/onnxruntime build/gen -name '*.java')
 dalvik-exchange --dex --min-sdk-version=30 --output=build/apk/classes.dex build/obj
 aapt package -f -M AndroidManifest.xml -S res -A assets -I "$RES_JAR" -F build/unsigned.apk
 (cd build/apk && aapt add ../unsigned.apk classes.dex > /dev/null)

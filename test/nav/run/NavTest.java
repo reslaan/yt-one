@@ -1,4 +1,4 @@
-package com.reslan.dera;
+package com.reslan.ytone;
 
 import android.content.Context;
 import android.net.Uri;
@@ -30,6 +30,7 @@ public final class NavTest {
         @Override public void longPressed(String l, String i) {}
         @Override public void share(String a, String t) {}
         @Override public void hideFloating() {}
+        @Override public void deck(String w) {}
         @Override public void found(int c, int n) {}
         @Override public void ask(String s, String w, Browser.Question q) {}
         @Override public boolean pickFiles(ValueCallback<Uri[]> r, WebChromeClient.FileChooserParams p) { return false; }
@@ -142,6 +143,12 @@ public final class NavTest {
             is(more.isAnother(a), false, "more of it"); is(fewer.isAnother(a), false, "some left out"); is(other.isAnother(a), true, "other videos"); is(both.items.size(), 60, "one after the other"); is(other.isAnother(both), true, "its end isn't its beginning"); is(a.isAnother(FrontList.NONE), false, "after nothing"); is(other.placeOf(both, 45), 15, "in the second part"); is(other.placeOf(both, 10), -1, "in the first"); },
         // pulled down
         () -> { start(); int home = document(); is(b.canRefresh(), false, "not without a finger at the top"); b.active.atTop = true; is(b.canRefresh(), true, "at the top"); b.refresh(b.active); is(b.active.refreshing, true, "spins"); pass(1000); is(b.active.refreshing, false, "done"); is(document() != home, true, "afresh"); video(A); b.active.atTop = true; is(b.canRefresh(), false, "not on a video"); },
+        // not signed in: YouTube's own page from the first moment, nothing read or kept; signed in, all pages begin anew with the app's lists
+        () -> { App.kept.put("front", home9); android.webkit.CookieManager.kept = "PREF=1; VISITOR=SID"; start(); Tab home = b.active; is(home.stranger, true, "nobody"); is(b.wantsFront(home), false, "YouTube's own page"); is(App.kept.get("front"), null, "nothing of another one");
+            int first = document(); video(A); is(b.active.stranger, true, "the video too"); b.back(); pass(500); is(document(), first, "back as it was"); b.goTube("/feed/subscriptions"); pass(500); Tab subs = b.active; is(subs.stranger, true, "subscriptions"); int before = subs.view.now().document, old = home.view == null ? 0 : home.view.now().document;
+            android.webkit.CookieManager.kept = "SAPISID=x; PREF=1"; b.refresh(b.active); pass(1500); is(subs.stranger || home.stranger, false, "somebody"); is(b.wantsFront(home), true, "the app's list"); is(subs.view.now().document != before, true, "anew"); if (old > 0) is(home.view.now().document != old, true, "the other too");
+            read(home9); b.goTube("/"); pass(500); int mine = document(); read(home9); is(home.lists.containsKey("/"), true, "read"); pass(1000); is(document(), mine, "once only");
+            android.webkit.CookieManager.kept = null; b.refresh(b.active); pass(1500); is(home.stranger, true, "signed out"); is(home.lists.isEmpty(), true, "the lists went too"); is(App.kept.get("front"), null, "and what was kept"); },
         // another site from a description, and back
         () -> { start(); int home = document(); video(A); b.open("https://a.com/", false); pass(1000); b.showTube(true); pass(500); is(b.active.url.contains("youtube"), true, "YouTube"); while (b.back()) pass(500); is(document(), home, "home"); },
         // the other way of the app is as it was

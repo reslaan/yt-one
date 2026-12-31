@@ -171,6 +171,8 @@
       report();
       if (type === 'playing') resumedAt = Date.now();
       if (type === 'pause' && !m.ended) paused();
+      // it is over: leaving the page is no reason to begin it again
+      if (type === 'ended') wanted = false;
     }, true);
   });
 
@@ -471,13 +473,18 @@
 
   /* ---------- Arabic subtitles by themselves, when something else is spoken. Once for a video, so they can be turned off ---------- */
   var subbedFor = '', subTries = 0, subbing = false, ARABIC = /[\u0600-\u06ff]/;
+  /** What the video has of them, those YouTube wrote down by itself too. */
+  function tracksOf(p) {
+    var a = p.getPlayerResponse && p.getPlayerResponse() || {};
+    return a.captions && a.captions.playerCaptionsTracklistRenderer && a.captions.playerCaptionsTracklistRenderer.captionTracks
+      || p.getOption && p.getOption('captions', 'tracklist', { includeAsr: true }) || [];
+  }
   function subtitles() {
     var p = document.getElementById('movie_player'), id = watchId();
     if (!C.captions || C.captions === 'off' || !id || id === subbedFor || !p || !p.setOption) return;
     var answer = p.getPlayerResponse && p.getPlayerResponse() || {}, about = answer.videoDetails || {};
     if (about.videoId && about.videoId !== id) return;
-    var tracks = answer.captions && answer.captions.playerCaptionsTracklistRenderer && answer.captions.playerCaptionsTracklistRenderer.captionTracks
-      || p.getOption && p.getOption('captions', 'tracklist', { includeAsr: true }) || [];
+    var tracks = tracksOf(p);
     var heard = tracks.filter(function (t) { return t.kind === 'asr'; })[0], made = tracks.filter(function (t) { return /^ar/.test(t.languageCode) && t.kind !== 'asr'; })[0], pick = null;
     // YouTube writes down by itself what is spoken; without that the title has to tell
     if (heard ? !/^ar/.test(heard.languageCode) : !ARABIC.test(about.title || document.title)) {
@@ -504,6 +511,11 @@
   }
   if (youtube && isTop) document.addEventListener('playing', function () { [300, 2000].forEach(function (wait) { setTimeout(function () { safely(subtitles); }, wait); }); }, true);
 
+  /* ---------- the app's own buttons over the video ---------- */
+  /*deck.js*/
+  var arrangeDeck = null;
+  if (youtube && isTop && typeof videoDeck === 'function') safely(function () { arrangeDeck = videoDeck(); });
+
   /* ---------- a finger held on the video: twice the speed until it lets go ---------- */
   if (youtube) (function () {
     var timer = 0, held = null, rate = 1, x = 0, y = 0;
@@ -518,8 +530,8 @@
     }
     window.addEventListener('touchstart', function (e) {
       let_go();
-      var m = playing, t = e.touches[0];
-      if (e.touches.length !== 1 || location.pathname !== '/watch' || away || !m || m.paused || m.tagName !== 'VIDEO' || e.target.closest && e.target.closest(NOT)) return;
+      var m = playing, t = e.touches[0], under = e.composedPath && e.composedPath()[0] || e.target;
+      if (e.touches.length !== 1 || location.pathname !== '/watch' || away || !m || m.paused || m.tagName !== 'VIDEO' || under.closest && under.closest(NOT)) return;
       var r = m.getBoundingClientRect();
       if (!document.fullscreenElement && (t.clientX < r.left || t.clientX > r.right || t.clientY < r.top || t.clientY > r.bottom)) return;
       x = t.clientX;
@@ -565,6 +577,28 @@
       if (a >= area) { area = a; best = v; }
     });
     return best;
+  }
+  /* Where the picture of the page's video is. Once a video has ended YouTube takes it away and shows its own screen in the
+     same place, so then it is the place of the player, or the one that was read last. */
+  var seenAt = null;
+  function pictureBox(v) {
+    var p = youtube && document.getElementById('movie_player'), r = v && v.getBoundingClientRect(), id = watchId();
+    function there(r) { return r.width > 40 && r.height > 40 && r.bottom > 0 && r.right > 0 && r.left < innerWidth; }
+    if (r && there(r) && (!p || p.contains(v) || !p.querySelector('video'))) {
+      seenAt = { id: id, y: window.scrollY, wide: innerWidth, r: r };
+      return r;
+    }
+    // no further up than what is still of the player's size: the page itself is no picture
+    for (var e = p, i = 0; e && e !== document.body && i < 5; e = e.parentElement, i++) {
+      var b = e.getBoundingClientRect();
+      if (b.width > innerWidth / 2 && b.height > 80 && b.height < innerHeight * .85) return b;
+    }
+    return seenAt && seenAt.id === id && seenAt.wide === innerWidth && Math.abs(seenAt.y - window.scrollY) < 2 ? seenAt.r : r;
+  }
+  /** The video of the page's own player, also when it isn't shown; not one that plays in the list under it. */
+  function pageVideo() {
+    var p = youtube && document.getElementById('movie_player');
+    return p && biggestVideo(p) || biggestVideo(document);
   }
   function fit() {
     var f = document.fullscreenElement;
@@ -638,12 +672,12 @@
   }
   function markAlone() {
     if (document.fullscreenElement) return;
-    var v = playing && playing.tagName === 'VIDEO' && playing.isConnected ? playing : biggestVideo(document), root = document.documentElement;
+    var v = playing && playing.tagName === 'VIDEO' && playing.isConnected ? playing : pageVideo(), root = document.documentElement;
     if (!root || v && v.hasAttribute('data-dera-float') && root.hasAttribute('data-dera-floating')) return;
     // nothing there yet: black until there is
     if (!v) return root.setAttribute('data-dera-floating', 'alone');
     unmark();
-    var r = v.getBoundingClientRect(), there = r.top > -5 && r.width > innerWidth / 2 && r.height > 40;
+    var r = pictureBox(v), there = r.top > -5 && r.width > innerWidth / 2 && r.height > 40;
     root.style.setProperty('--dera-top', (there ? Math.max(0, r.top) : 0) + 'px');
     root.style.setProperty('--dera-high', (there ? r.height : innerWidth * 9 / 16) + 'px');
     v.setAttribute('data-dera-float', '');
@@ -677,7 +711,7 @@
     + 'html[data-dera-floating] body *{visibility:hidden!important}'
     + 'html[data-dera-floating] [data-dera-way]{transform:none!important;filter:none!important;perspective:none!important;contain:none!important;will-change:auto!important;'
     + 'overflow:visible!important;clip-path:none!important;opacity:1!important;content-visibility:visible!important;container-type:normal!important;backdrop-filter:none!important}'
-    + 'html[data-dera-floating] [data-dera-float]{visibility:visible!important;position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;'
+    + 'html[data-dera-floating] [data-dera-float]{display:block!important;visibility:visible!important;position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;'
     + 'max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;margin:0!important;border:0!important;transform:none!important;object-fit:contain!important;'
     + 'background:#000!important;z-index:2147483647!important;opacity:1!important}'
     + 'html[data-dera-floating="alone"] [data-dera-float]{top:var(--dera-top)!important;height:var(--dera-high)!important}'
@@ -754,7 +788,7 @@
     pause: function () { wanted = false; if (playing) playing.pause(); },
     step: function (by) { if (playing) moveTo(playing, Math.max(0, Math.min((playing.duration || Infinity) - 1, playing.currentTime + by))); },
     queue: function (waiting) { C.queue = waiting; },
-    car: function (look) { C.car = look; fronted = ''; safely(quality); safely(carPage); safely(front); },
+    car: function (look) { C.car = look; fronted = ''; safely(quality); safely(carPage); safely(front); if (arrangeDeck) safely(arrangeDeck); },
     front: function (on) { C.front = on; fronted = ''; safely(front); },
     more: more,
     chip: chip,
@@ -785,6 +819,12 @@
     alone: setAlone,
     busy: function (on) { C.busy = on; safely(stopPreviews); },
     noShorts: function (on) { C.noShorts = on; asApp(); },
+    deck: function (on) { C.deck = on; if (arrangeDeck) safely(arrangeDeck); },
+    speed: function (to) {
+      var p = document.getElementById('movie_player');
+      if (p && p.setPlaybackRate) p.setPlaybackRate(to);
+      if (playing && playing.playbackRate !== to) playing.playbackRate = to;
+    },
     sponsor: function (on) { C.sponsor = on; cutsFor = ''; cuts = []; safely(askCuts); },
     segments: function (json) { safely(function () { takeCuts(json); }); },
     again: setAgain,
@@ -1112,7 +1152,16 @@
   /** A list for the app's own screen in the car: every video that is there, in its order. */
   var moved = true, lookedAt = 0, shortSince = 0, nudgedAt = 0;
   if (youtube && isTop) new MutationObserver(function () { moved = true; }).observe(document, { childList: true, subtree: true });
-  var fronted = '', frontOf = '', frontSince = 0, frontIds = {}, wants = 0;
+  var fronted = '', frontOf = '', frontSince = 0, frontIds = {}, wants = 0, emptySince = 0, emptyTold = '';
+  /* A front page without a single video, as YouTube gives it to who isn't signed in: said, so that nobody waits for a list. */
+  function nothingThere(name) {
+    var there = document.readyState === 'complete' && document.querySelector('ytm-browse,ytm-single-column-browse-results-renderer');
+    if (!there || emptyTold === name) { if (!there) emptySince = 0; return; }
+    if (!emptySince) emptySince = Date.now();
+    if (Date.now() - emptySince < (document.querySelector('ytm-continuation-item-renderer') ? 4000 : 1500)) return;
+    emptyTold = name;
+    B.frontNone(name);
+  }
   function front() {
     var name = C.front && C.tube ? listName() : '';
     // on the phone what was looked for, and the history, have more than videos
@@ -1121,7 +1170,7 @@
     if (name === frontOf && fronted && !moved && Date.now() - lookedAt < 5000) return;
     moved = false;
     lookedAt = Date.now();
-    if (name !== frontOf) { frontOf = name; frontSince = Date.now(); fronted = ''; shortSince = nudgedAt = 0; } else if (!frontSince) frontSince = Date.now();
+    if (name !== frontOf) { frontOf = name; frontSince = Date.now(); fronted = emptyTold = ''; shortSince = nudgedAt = emptySince = 0; } else if (!frontSince) frontSince = Date.now();
     var all = [], got = Object.create(null);
     if (!knownCount && window.ytInitialData) safely(function () { if (typeof ytInitialData === 'string') JSON.parse(ytInitialData); else learn(ytInitialData); });
     listed().forEach(function (card) {
@@ -1146,16 +1195,18 @@
       }
       all.push(v);
     });
+    if (all.length) { emptySince = 0; emptyTold = ''; } else safely(function () { nothingThere(name); });
     // YouTube begins with two or three, and brings the rest once its end is in sight. The list waits for a screenful of them.
     if (all.length < 8 && document.querySelector('ytm-continuation-item-renderer')) {
       if (!shortSince) shortSince = Date.now();
       if (Date.now() - shortSince < 8000) {
         if (Date.now() - nudgedAt > 2500) { nudgedAt = Date.now(); more(); }
-        return;
+        // ... but not where nothing at all is on the screen until then
+        if (!C.bare || all.length < 2 || fronted) return;
       }
     }
     if (!all.length) return;
-    shortSince = 0;
+    if (all.length >= 8 || !C.bare) shortSince = 0;
     var ids = {}, same = 0, now = JSON.stringify(all);
     all.forEach(function (x) { ids[x.i] = 1; if (frontIds[x.i]) same++; });
     // the address changes before the page does: until then these are still the videos of the last place
@@ -1356,7 +1407,7 @@
     /* Where the video is, for the finger that pulls it down. */
     var placed = '';
     var place = function () {
-      var v = C.tube && location.pathname === '/watch' && !document.fullscreenElement ? biggestVideo(document) : null, r = v && v.getBoundingClientRect();
+      var v = C.tube && location.pathname === '/watch' && !document.fullscreenElement ? pageVideo() : null, r = v && pictureBox(v);
       var top = r ? Math.max(0, r.top) / innerWidth : 0, bottom = r ? r.bottom / innerWidth : 0;
       if (placed === (placed = top.toFixed(3) + ' ' + bottom.toFixed(3))) return;
       B.player(top, bottom);

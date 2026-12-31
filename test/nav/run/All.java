@@ -13,7 +13,7 @@ public final class All {
             ByteArrayOutputStream said = new ByteArrayOutputStream();
             try (URLClassLoader l = new URLClassLoader(path, ClassLoader.getPlatformClassLoader())) {
                 System.setOut(new PrintStream(said, true, "UTF-8"));
-                l.loadClass("com.reslan.dera.NavTest").getMethod("main", String[].class).invoke(null, (Object) new String[] {"" + i});
+                l.loadClass("com.reslan.ytone.NavTest").getMethod("main", String[].class).invoke(null, (Object) new String[] {"" + i});
                 System.setOut(out);
                 if (said.toString().equals("-")) break;
                 walks++;

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.reslan.dera"
-    android:versionCode="45"
-    android:versionName="1.23.1">
+    package="com.reslan.ytone"
+    android:versionCode="51"
+    android:versionName="1.25.1">
 
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35" />
 
@@ -118,7 +118,7 @@
         <!-- the pictures in its lists, which it only takes from an app on the phone -->
         <provider
             android:name=".Stills"
-            android:authorities="com.reslan.dera.stills"
+            android:authorities="com.reslan.ytone.stills"
             android:exported="true" />
 
         <service

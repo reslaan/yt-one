@@ -1,10 +1,10 @@
-import com.reslan.dera.filter.*;
+import com.reslan.ytone.filter.*;
 import java.io.*;
 public class EngineTest {
     static int failed, run;
     static void check(String what, boolean ok) { run++; if (!ok) { failed++; System.out.println("FAIL " + what); } }
     static Engine of(String rules) throws Exception {
-        com.reslan.dera.filter.Compiler c = new com.reslan.dera.filter.Compiler();
+        com.reslan.ytone.filter.Compiler c = new com.reslan.ytone.filter.Compiler();
         c.add(new BufferedReader(new StringReader(rules)));
         ByteArrayOutputStream b = new ByteArrayOutputStream();
         c.write(new DataOutputStream(b));

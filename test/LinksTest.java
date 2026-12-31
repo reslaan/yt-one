@@ -1,4 +1,4 @@
-package com.reslan.dera;
+package com.reslan.ytone;
 import java.util.*;
 public class LinksTest {
     static void eq(String a, String b) { if (!a.equals(b)) throw new AssertionError(a + " != " + b); }

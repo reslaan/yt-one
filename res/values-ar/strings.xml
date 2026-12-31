@@ -13,8 +13,6 @@
     <string name="no_link">لا يوجد رابط</string>
     <string name="sent">فُتح في YT One</string>
     <string name="go_on">أكمل آخر فيديو</string>
-    <string name="back10">ترجيع 10 ثوانٍ</string>
-    <string name="ahead10">تقديم 10 ثوانٍ</string>
     <string name="repeat">تكرار</string>
     <string name="cut_go">آخر فيديو</string>
     <string name="cut_voice">بحث صوتي</string>
@@ -26,6 +24,7 @@
     <string name="tab_queue">أكمل</string>
     <string name="tab_feed">مقترحات</string>
     <string name="tab_past">شاهدتها</string>
+    <string name="speak">بحث صوتي</string>
     <string name="search">بحث</string>
     <string name="more">المزيد</string>
     <string name="all_channels">كل القنوات</string>
