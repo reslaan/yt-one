@@ -1,0 +1,1604 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>YT One</title>
+<style>
+@font-face{font-family:Plex;src:url(font/arabic-400.woff2) format("woff2");font-weight:400;unicode-range:U+600-6FF,U+750-77F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Plex;src:url(font/arabic-500.woff2) format("woff2");font-weight:500;unicode-range:U+600-6FF,U+750-77F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Plex;src:url(font/arabic-600.woff2) format("woff2");font-weight:600;unicode-range:U+600-6FF,U+750-77F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Plex;src:url(font/latin-400.woff2) format("woff2");font-weight:400;unicode-range:U+0-FF,U+2010-2044,U+2122}
+@font-face{font-family:Plex;src:url(font/latin-500.woff2) format("woff2");font-weight:500;unicode-range:U+0-FF,U+2010-2044,U+2122}
+@font-face{font-family:Plex;src:url(font/latin-600.woff2) format("woff2");font-weight:600;unicode-range:U+0-FF,U+2010-2044,U+2122}
+/* Black, white and greys without a tint. Colour comes from what is being watched, not from the interface. */
+:root{--ground:#ffffff;--raise:#f2f2f2;--press:#e2e2e2;--line:#e4e4e4;--text:#000000;--soft:#646464;--red:#c0251c;--sheet:#f2f2f2;--card:#ffffff;--veil:rgba(0,0,0,.4);--rail:76px;--dock:60px;--kb:0px}
+.dark{--ground:#000000;--raise:#171717;--press:#2c2c2c;--line:#262626;--text:#ffffff;--soft:#a0a0a0;--red:#ff6f64;--sheet:#141414;--card:#222222;--veil:rgba(0,0,0,.6)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:transparent}
+body{color:var(--text);font:400 16px/1.5 Plex,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:start}
+button:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+button:disabled{opacity:.3}
+svg{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+[dir=rtl] .flip svg,[dir=rtl] svg.flip{transform:scaleX(-1)}
+[hidden]{display:none!important}
+h1{font-size:28px;font-weight:600;line-height:1.3}
+h2{font-size:18px;font-weight:600;line-height:1.4}
+h3{font-size:14px;font-weight:500;color:var(--soft);margin:28px 16px 8px}
+.note{color:var(--soft);font-size:14px}
+.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+html[dir=rtl] .cut{text-align:right}
+html[dir=ltr] .cut{text-align:left}
+html[dir=rtl] .two{text-align:right}
+.two{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---- the bar: under the thumb on the phone, down the side in the car ---- */
+#nav{position:fixed;z-index:5;background:var(--ground);display:flex}
+.dock #nav{left:0;right:0;bottom:0;height:var(--dock);align-items:center;padding:0 4px;border-top:1px solid var(--line)}
+.rail #nav{left:0;top:0;bottom:0;width:var(--rail);flex-direction:column;border-right:1px solid var(--line);padding:6px 0}
+.dock #nav>button{width:50px;height:50px;display:grid;place-items:center;flex:none}
+.rail #nav>button{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+.spot{width:54px;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.dock .spot{width:44px;height:44px}
+.rail .spot svg{width:29px;height:29px}
+.spot small{font-size:12px;font-weight:500;line-height:1.1}
+#nav button:active .spot,#nav .on .spot{background:var(--press)}
+.count{width:25px;height:25px;border:1.700px solid;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:600;line-height:1}
+.rail .count{width:29px;height:29px;font-size:15px}
+.dock #nav>#pill{flex:1;width:auto;min-width:0;height:44px;margin:0 2px;border-radius:22px;background:var(--raise);display:flex;align-items:center}
+#pill>button{height:44px;flex:none;min-width:46px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:500}
+#pill svg{width:21px;height:21px}
+#pill .title{flex:1;min-width:0;gap:6px;font-size:16px}
+#pill .title .cut{text-align:center;direction:ltr}
+#pill .title svg{width:17px;height:17px;color:var(--soft)}
+#nav>#pill.ask{padding:0 16px;color:var(--soft);gap:10px;font-size:16px}
+.off{color:var(--soft)}
+#line{position:fixed;z-index:6;background:var(--text);transition:transform .25s;pointer-events:none}
+.dock #line{left:0;right:0;bottom:calc(var(--dock) - 2px);height:2px;transform-origin:right}
+.dock[dir=ltr] #line{transform-origin:left}
+.rail #line{top:0;bottom:0;left:calc(var(--rail) - 2px);width:3px;transform-origin:bottom}
+/* ---- the car: one button lies over the page, and everything else is behind it ---- */
+.floats{--rail:72px}
+.floats #nav{left:10px;bottom:10px;top:auto;width:52px;height:52px;padding:0;border:0;border-radius:26px;background:rgba(24,24,24,.9);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.2);transition:opacity .3s}
+.floats #nav.away{opacity:.45}
+.floats #nav>button{flex:none!important;height:52px!important;width:52px!important;border-radius:26px!important}
+.floats #nav svg{width:26px!important;height:26px!important}
+.floats #nav span{display:none}
+.floats #sheet,.floats #body{border-inline-start:0}
+.floats #line{display:none}
+.floats #sheet .quick{gap:6px;margin-bottom:10px}
+.floats #sheet .quick button{height:58px;font-size:12px;border-radius:14px}
+.floats #sheet .quick svg{width:24px;height:24px}
+.floats #sheet .quick .on{color:#2ee6d3}
+.floats #sheet.menu{padding:12px}
+.floats #sheet.menu .row{min-height:50px;padding-block:4px}
+#stage{position:fixed;inset:0;color:#fff;direction:ltr;overflow:hidden;touch-action:none}
+#stage .over{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .22s;background:linear-gradient(rgba(0,0,0,.66),rgba(0,0,0,.08) 30%,rgba(0,0,0,.08) 62%,rgba(0,0,0,.72))}
+#stage .over.more{background:linear-gradient(rgba(0,0,0,.66),rgba(0,0,0,.12) 24%,rgba(0,0,0,.5) 48%,rgba(0,0,0,.9) 72%)}
+#stage.up .over{opacity:1}
+#stage.up button,#stage.up .seek,#stage.up .strip{pointer-events:auto}
+#stage .top{display:flex;align-items:center;gap:2px;padding:4px 8px}
+#stage .top button{width:52px;height:48px;display:grid;place-items:center;flex:none;border-radius:24px}
+#stage .top svg{width:24px;height:24px}
+#stage .top b{flex:1;min-width:0;font-size:15px;font-weight:600;padding:0 6px}
+#stage .mid{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;gap:20px}
+#stage .mid button{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;background:rgba(0,0,0,.4)}
+#stage .mid svg{width:24px;height:24px}
+#stage .mid .main{width:58px;height:58px;border-radius:29px;background:#fff;color:#000}
+#stage .mid .main svg{width:28px;height:28px}
+#stage button:active{opacity:.55}
+#stage .low{padding-bottom:6px}
+#stage .seek{display:flex;align-items:center;gap:12px;height:44px;padding:0 16px;font-size:13px}
+#stage .track{flex:1;height:44px;position:relative}
+#stage .track::before,#stage .track i{content:"";position:absolute;left:0;top:20px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+#stage .track::before{right:0}
+#stage .track i{background:#14b8a9}
+#stage .track em{position:absolute;top:14px;width:16px;height:16px;margin-left:-8px;border-radius:8px;background:#fff}
+#stage .tools{display:flex;gap:8px;padding:0 14px}
+#stage .tools i{flex:1}
+#stage .tool{height:48px;padding:5px 0;display:flex;align-items:center;font-size:13px;font-weight:500;position:relative;gap:7px;padding-inline:13px;white-space:nowrap}
+#stage .tool::before{content:"";position:absolute;inset:5px 0;border-radius:19px;background:rgba(0,0,0,.5);z-index:-1}
+#stage .tool.on{color:#000}#stage .tool.on::before{background:#2ee6d3}
+#stage .tool svg{width:19px;height:19px;flex:none}
+#stage .tools{position:relative;z-index:0}
+#stage .strip{position:relative;padding-bottom:4px}
+#stage .reels{display:flex;gap:10px;overflow-x:auto;padding:0 16px;scrollbar-width:none;touch-action:pan-x}
+#stage .reels::-webkit-scrollbar{display:none}
+#stage .reels button{width:144px;flex:none;text-align:start;position:relative}
+#stage .reels img{display:block;width:144px;height:81px;border-radius:8px;object-fit:cover;background:#222}
+#stage .reels span{font-size:12px;font-weight:500;line-height:1.4;margin-top:4px;padding:0 2px}
+#stage .reels em{position:absolute;top:5px;left:5px;font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:8px;background:#14b8a9;color:#000}
+#stage .turn{position:absolute;top:16px;width:48px;height:48px;border-radius:24px;background:rgba(20,20,20,.94);box-shadow:0 0 0 1px rgba(255,255,255,.2);display:grid;place-items:center}
+#stage .turn svg{width:22px;height:22px}
+#stage .turn.l{left:6px}#stage .turn.r{right:6px}
+#stage .hint{position:absolute;top:46%;transform:translate(-50%,-50%);padding:12px 22px;border-radius:30px;background:rgba(0,0,0,.7);font-size:20px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+#stage .hint.on{opacity:1}
+#mini{position:fixed;inset:4px;border-radius:50%;background:#000;color:#fff;border:1px solid #4a4a4a;display:grid;place-items:center}
+
+/* ---- YouTube as an app: its places, each with a name ---- */
+.tube #nav>button{flex:1;width:auto;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;font-size:11px;line-height:1.3;border-radius:0}
+.tube #nav svg{width:25px;height:25px}
+.tube.rail #nav>button{width:100%;font-size:13px;gap:4px}
+.tube.rail #nav svg{width:30px;height:30px}
+.tube.rail #nav .move{border-top:1px solid var(--line)}
+.tube.rail #nav .move svg{width:34px;height:34px}
+.tube #nav .on{font-weight:600}
+.tube #nav button:active{background:var(--press)}
+/* the last video: one piece with the bar under it, in the same colour */
+#offer{position:fixed;left:0;right:0;bottom:var(--dock);height:72px;background:var(--ground);border-top:1px solid var(--line);display:flex;align-items:center;padding-inline:12px 4px;touch-action:none}
+#offer.in{animation:lift .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes lift{from{transform:translateY(100%)}}
+#offer .take{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:12px;text-align:start}
+#offer .take:active{opacity:.6}
+.still169{position:relative;display:block;overflow:hidden;background:#000 center/cover}
+#offer .still169{width:100px;height:56px;border-radius:8px;flex:none}
+.lastone .still169::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18)}
+.still169 .disc{position:absolute;top:50%;left:50%;width:38px;height:38px;margin:-19px;border-radius:19px;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center}
+.still169 .disc svg{width:18px;height:18px;transform:none!important}
+#offer .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#offer b{font-weight:500;font-size:14px;line-height:20px}
+.lastone h2{text-wrap:balance}
+/* a title in the other script keeps its order of words, but begins where everything else does */
+html[dir=ltr] #offer b,html[dir=ltr] .lastone h2{text-align:left}
+#offer small{font-size:12px;line-height:16px;color:var(--soft)}
+#offer .play,#offer .no{width:48px;height:48px;display:grid;place-items:center;flex:none}
+#offer .play svg{width:24px;height:24px;transform:none!important}
+#offer .no svg{width:20px;height:20px;color:var(--soft)}
+#offer .still169 .part{height:3px;background:rgba(255,255,255,.45)}
+.part{position:absolute;bottom:0;left:0;right:0;height:4px;background:rgba(255,255,255,.24);pointer-events:none}
+.part i{display:block;height:100%;background:#14b8a9}
+.lastone .still169{height:248px;border-radius:16px;color:#fff}
+.lastone .still169::before{background:linear-gradient(transparent 25%,rgba(0,0,0,.88))}
+.lastone .disc{width:64px!important;height:64px!important;margin:-52px -32px 0!important;border-radius:32px!important}
+.lastone .disc svg{width:30px!important;height:30px!important}
+.lastone .words{position:absolute;inset-inline:18px;bottom:18px}
+.lastone h2{font-size:20px}
+.lastone small{font-size:15px;color:rgba(255,255,255,.85)}
+.lastone .pair{margin-top:14px}
+.lastone .pair .act{min-height:60px;border-radius:30px;font-size:17px}
+.lastone .pair .main{flex:1.7}
+.step{display:flex;align-items:center;gap:6px;min-height:60px;padding:6px 16px;position:relative}
+.step>span{flex:1;min-width:0}
+.step b{font-size:19px;font-weight:600}
+.step small{color:var(--soft);font-size:13px;display:block}
+.step button{min-width:46px;height:46px;border-radius:23px;background:var(--press);display:grid;place-items:center;font-weight:500;padding:0 6px}
+.step .set{padding:0 16px;background:var(--text);color:var(--ground)}
+.step svg{width:19px;height:19px}
+.adder{display:flex;gap:8px;margin-bottom:12px}
+.adder input{flex:1;min-width:0;height:50px;border-radius:25px;border:0;outline:0;padding:0 20px;background:var(--raise);color:var(--text);font:inherit}
+.adder input::placeholder{color:var(--soft)}
+.adder .act{flex:none}
+#veil.clear{background:transparent}
+.bare{--dock:0px}
+.bare #sheet::before{display:block}
+
+/* ---- the search field ---- */
+#field{position:fixed;z-index:7;left:0;right:0;height:var(--dock);background:var(--ground);display:flex;align-items:center;padding:0 4px}
+.dock #field{bottom:var(--kb);border-top:1px solid var(--line)}
+.rail #field{top:0;padding:0 10px}
+#field>button{width:48px;height:48px;display:grid;place-items:center;flex:none}
+#entry{flex:1;min-width:0;height:46px;border-radius:23px;background:var(--raise);display:flex;align-items:center;overflow:hidden;margin-inline-end:6px}
+#typed{flex:1;min-width:0;padding:0 18px;font-size:18px;white-space:nowrap;overflow:hidden;display:flex;align-items:center}
+#typed span{unicode-bidi:plaintext;white-space:pre}
+#typed em{font-style:normal;color:var(--soft)}
+#typed i{width:2px;height:24px;background:var(--text);animation:blink 1.1s steps(1) infinite;flex:none}
+@keyframes blink{50%{opacity:0}}
+#real{flex:1;min-width:0;height:46px;padding:0 18px;background:none;border:0;outline:0;color:var(--text);caret-color:var(--text);font:inherit;font-size:16px}
+#real::placeholder{color:var(--soft)}
+#wipe{width:46px;height:46px;display:grid;place-items:center;color:var(--soft)}
+#wipe svg{width:20px;height:20px}
+#found{color:var(--soft);font-size:14px;padding:0 8px;white-space:nowrap}
+
+/* ---- full pages ---- */
+#body{position:fixed;background:var(--ground);overflow-y:auto;overscroll-behavior:contain}
+#body::-webkit-scrollbar,.reel::-webkit-scrollbar,.chips::-webkit-scrollbar,#sheet::-webkit-scrollbar{display:none}
+.dock #body{top:0;left:0;right:0;bottom:calc(var(--dock) + var(--kb))}
+.rail #body{top:0;right:0;bottom:0;left:var(--rail)}
+.rail.typing #body{top:var(--dock);left:0;bottom:var(--kb)}
+.page{padding:20px 16px 28px;max-width:760px;margin:0 auto;min-height:100%}
+.page>header{display:flex;align-items:center;gap:10px;min-height:48px;margin-bottom:12px}
+.page>header h1{flex:1;min-width:0}
+.page>header .hop{width:44px;height:44px;margin-inline-start:-10px;display:grid;place-items:center;flex:none}
+.page h3:first-of-type{margin-top:16px}
+
+/* home */
+.home{min-height:100%;display:flex;flex-direction:column;gap:22px;padding:14px 0 18px}
+.home>*{min-width:0}
+.brand{display:flex;align-items:center;gap:8px;padding:0 20px;height:44px;font-size:20px;font-weight:600}
+.brand span{flex:1}
+.brand small{display:flex;align-items:center;gap:6px;color:var(--soft);font-size:14px;font-weight:400}
+.brand small svg{width:18px;height:18px}
+.head{display:flex;align-items:center;min-height:44px;padding:0 20px;margin-bottom:4px}
+.head h2{flex:1}
+.head button{height:44px;padding:0 10px;margin-inline-end:-10px;color:var(--soft);font-size:15px}
+.reel{display:flex;gap:12px;overflow-x:auto;padding:0 20px;scroll-snap-type:x proximity;scroll-padding:0 20px}
+.film{flex:none;align-self:flex-start;width:min(82vw,360px);scroll-snap-align:start;min-width:0}
+.rail .film{width:calc((100% - 28px)/3)}
+.frame{display:grid;place-items:center;aspect-ratio:16/9;border-radius:12px;background:var(--raise);overflow:hidden;position:relative}
+.frame>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film b{font-weight:500;font-size:15px;line-height:1.5;margin-top:9px}
+.rail .film b{font-size:16px;display:block;white-space:nowrap;text-overflow:ellipsis}
+.film small{color:var(--soft);font-size:13px}
+.still{width:86px;flex:none;border-radius:8px}
+.favs{margin-top:auto}
+.sites{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 4px;padding:0 12px}
+.rail .sites{grid-template-columns:repeat(6,1fr)}
+.site{min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;font-size:13px}
+.rail .site{font-size:15px}
+.site .cut{max-width:100%;padding:0 4px;text-align:center!important}
+.icon{width:60px;height:60px;border-radius:15px;background:var(--raise);display:grid;place-items:center;overflow:hidden;flex:none;font-size:24px;font-weight:500}
+.icon.plate{background:#ffffff}
+.icon{position:relative}
+html:not(.dark) .icon::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.icon.plate img{width:55%;height:55%;object-fit:contain}
+.icon.whole img{width:100%;height:100%;object-fit:cover;display:block}
+.rail .site .icon{width:68px;height:68px;border-radius:17px}
+.icon.sm{width:36px;height:36px;border-radius:9px;font-size:15px}
+.site:active .icon,.film:active .frame{opacity:.6}
+.site em{position:absolute;top:-6px;inset-inline-start:calc(50% + 14px);width:28px;height:28px;border-radius:14px;background:var(--text);color:var(--ground);display:grid;place-items:center}
+.site em svg{width:15px;height:15px}
+.quiet{margin:auto;text-align:center;max-width:400px;padding:0 28px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.quiet svg{width:52px;height:52px}
+
+/* lists: one surface to a group */
+.group{background:var(--raise);border-radius:16px;overflow:hidden}
+.group+.group{margin-top:12px}
+.row{width:100%;min-height:56px;display:flex;align-items:center;gap:14px;padding:8px 16px;position:relative}
+.group>.row+.row::before{content:"";position:absolute;top:0;inset-inline:54px 0;height:1px;background:var(--line)}
+#sheet .group>.row+.row::before{background:var(--press)}
+.row.bare::before{inset-inline-start:16px!important}
+button.row:active{background:var(--press)}
+.row .t{flex:1;min-width:0}
+.row small{display:block;color:var(--soft);font-size:13px;line-height:1.5}
+.row .v{color:var(--soft);font-size:15px;max-width:48%;flex:none}
+.row>svg.go{width:16px;height:16px;color:var(--soft);margin-inline-start:-6px}
+.row.bad{color:var(--red)}
+.row .x{width:48px;height:48px;display:grid;place-items:center;color:var(--soft);flex:none;margin-inline-end:-14px}
+.row .x svg{width:20px;height:20px}
+.queued .x+.x{margin-inline-start:-8px}
+.queued .x{margin-inline-end:-10px}
+.row .hit{display:flex;align-items:center;gap:14px;min-height:44px}
+.ends{display:flex;position:relative}.ends .row{flex:1;width:auto;min-width:0}
+.ends:not(:first-child)::before{content:"";position:absolute;z-index:1;top:0;inset-inline:54px 0;height:1px;background:var(--press)}
+.tried svg{width:20px;height:20px}.tried.yes svg{color:#2ba640}.tried.no svg{color:#ff4e45}.tried.no .t{font-weight:600}.tried.none svg,.tried.none .t{color:var(--soft)}
+.verdict{display:flex;align-items:center;gap:12px;margin:0 4px 16px;font-size:16px;font-weight:600}
+.spin{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--text);animation:turn .8s linear infinite;flex:none}@keyframes turn{to{transform:rotate(1turn)}}
+.plain .row{padding-inline:4px}
+.plain .row+.row::before{display:none}
+.switch{width:50px;height:30px;border-radius:15px;background:var(--press);position:relative;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:12px;background:var(--soft);transition:inset-inline-start .15s,background .15s}
+.dark #sheet .switch{background:#3a3a3a}
+.lit>.switch,.dark #sheet .lit>.switch{background:var(--text)}
+.lit>.switch::after{inset-inline-start:23px;background:var(--ground)}
+#suggest:not(:has(.chips)){padding-top:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px;margin:0 -16px;flex:none}
+.chips button{flex:none;height:44px;border-radius:22px;padding:0 18px;background:var(--raise);font-size:15px}
+.chips button.on{background:var(--text);color:var(--ground);font-weight:500}
+#suggest{padding:12px 16px;min-height:100%;display:flex;flex-direction:column;gap:8px;max-width:900px;margin:0 auto}
+.dock #suggest,.dock #suggest .plain{flex-direction:column-reverse}
+.plain{display:flex;flex-direction:column}
+pre{white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px;padding:12px 16px;max-height:180px;overflow:auto}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
+.rail .tabs{grid-template-columns:repeat(3,1fr)}
+.rail .page.wide{max-width:none;padding-inline:24px}
+.tab{position:relative;min-width:0}
+.tab .go{display:block;width:100%}
+.tab .shot{display:grid;place-items:center;height:168px;border-radius:14px;background:var(--raise) center top/cover no-repeat;box-shadow:inset 0 0 0 1px var(--line)}
+.rail .tab .shot{height:120px}
+.tab.on .shot{box-shadow:0 0 0 2px var(--ground),0 0 0 4px var(--text)}
+.tab .name{height:46px;display:flex;align-items:center;gap:6px;padding-inline:4px 44px;font-size:14px}
+.tab.on .name{font-weight:500}
+.tab .name svg{width:17px;height:17px}
+.tab .x{position:absolute;bottom:0;inset-inline-end:-6px;width:46px;height:46px;display:grid;place-items:center;color:var(--soft)}
+.tab .x svg{width:18px;height:18px}
+.pair{display:flex;gap:10px}
+.dock .foot{position:sticky;bottom:0;margin:16px -16px -28px;padding:12px 16px;background:var(--ground)}
+.dock .tall{display:flex;flex-direction:column}
+.dock .tall .foot{margin-top:auto}
+.act{flex:1;min-height:50px;border-radius:25px;background:var(--raise);padding:0 20px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.act svg{width:20px;height:20px}
+.act.main{background:var(--text);color:var(--ground)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.levels button{height:52px;border-radius:14px;background:var(--raise);font-size:16px;font-weight:500;direction:ltr;text-align:center}.levels .on{background:var(--text);color:var(--ground)}.levels button:first-child{grid-column:1/-1}
+.fetch{margin:0 4px 18px}.fetch p{display:flex;justify-content:space-between;margin:0 0 10px}.fetch i{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.fetch i b{display:block;height:100%;border-radius:3px;background:var(--text);transition:width .3s}
+.act:active{opacity:.7}
+
+/* ---- sheets ---- */
+#veil{position:fixed;inset:0;background:var(--veil)}
+.dock #veil{bottom:var(--dock)}
+.rail #veil{left:var(--rail)}
+#sheet{position:fixed;background:var(--sheet);--raise:var(--card);overflow-y:auto;overscroll-behavior:contain}
+.dock #sheet{left:0;right:0;bottom:var(--dock);max-height:calc(100% - var(--dock) - 28px);border-radius:22px 22px 0 0;padding:22px 16px 16px}
+.dock #sheet::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--soft);opacity:.5}
+.rail #sheet{left:var(--rail);top:0;bottom:0;width:min(440px,calc(100% - var(--rail)));padding:16px}
+.dock #sheet.opening{animation:rise .22s cubic-bezier(.2,.8,.2,1)}
+.rail #sheet.opening{animation:slide .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{transform:translateY(100%)}}
+@keyframes slide{from{transform:translateX(-60px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#offer.in,#sheet.opening{animation:none!important}#line,.switch,.switch::after{transition:none!important}}
+/* sharing */
+.about{display:flex;align-items:center;gap:14px;margin:2px 4px 18px}
+.about .still169{width:128px;height:72px;border-radius:10px;flex:none}
+.about .from{position:absolute;right:5px;bottom:5px;padding:0 5px;border-radius:4px;background:rgba(0,0,0,.8);color:#fff;font-size:12px;line-height:18px}
+.about .t{flex:1;min-width:0}
+.about b{font-size:16px;font-weight:600;line-height:1.45}
+.about small{font-size:13px;color:var(--soft);margin-top:3px}
+.address{display:flex;align-items:center;gap:10px;height:60px;padding-inline:16px 8px}
+.address .cut{flex:1;min-width:0;font-size:15px}
+.address button{height:44px;padding:0 16px;border-radius:22px;background:var(--text);color:var(--ground);font-weight:600;font-size:14px;display:flex;align-items:center;gap:7px;flex:none}
+.address button svg{width:18px;height:18px}
+.address button.done{background:none;color:var(--text)}
+.address+.row::before{inset-inline:16px 0!important}
+.address+.row::before{content:"";position:absolute;top:0;height:1px;background:var(--press)}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 4px;margin:22px 0 6px}
+.apps>*{height:80px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:12.5px;line-height:18px}
+.apps .cut{max-width:100%;padding:0 4px;text-align:center!important}
+.apps img,.apps i{width:54px;height:54px;flex:none}
+.apps i{border-radius:27px;background:var(--raise);display:grid;place-items:center}
+.apps button:active{opacity:.6}
+.who{display:flex;align-items:center;gap:12px;margin:0 4px 14px;min-width:0}
+.who .t{min-width:0;flex:1}
+.who .t b{font-weight:500}
+.who small{color:var(--soft);font-size:13px}
+.quick{display:flex;gap:8px;margin-bottom:12px}
+.quick button{flex:1;min-width:0;height:68px;border-radius:16px;background:var(--raise);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px}
+.quick button:active{background:var(--press)}
+.dock #sheet .duo .row{min-height:50px;padding-block:4px}
+.rail .duo{display:grid;grid-template-columns:1fr 1fr}
+.rail #sheet .duo .row{min-height:52px;gap:12px;padding:0 14px}
+.rail #sheet .duo .row::before{display:none}
+.big{font-size:44px;font-weight:600;line-height:1.2}
+
+/* listening */
+.voice{display:flex;flex-direction:column;align-items:center;gap:18px;padding:14px 8px 8px;text-align:center}
+.voice .act{flex:none}
+.voice h2{font-size:22px;min-height:62px;display:flex;align-items:center}
+.micro{width:88px;height:88px;border-radius:44px;background:var(--raise);display:grid;place-items:center}
+.micro svg{width:40px;height:40px}
+.micro.live{background:var(--text);color:var(--ground);animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.micro.live{animation:none}}
+.voice .chips{margin:0;padding:0}
+.voice .chips button:not(.on){background:var(--raise)}
+
+/* ---- keyboard ---- */
+#keys{position:fixed;bottom:0;left:0;right:0;height:232px;background:var(--ground);padding:6px 4px 5px;display:flex;flex-direction:column;gap:6px;z-index:8;direction:rtl}
+#keys.en,#keys.sym{direction:ltr}
+.keyrow{flex:1;display:flex;gap:5px;justify-content:center}
+.key{flex:1;min-width:0;border-radius:8px;background:var(--press);font-size:22px;display:grid;place-items:center;text-align:center}
+.key.w2{flex:1.600;font-size:16px;background:var(--raise)}
+.key.space{flex:5;font-size:14px;color:var(--soft)}
+.key.go{background:var(--text);color:var(--ground)}
+.key.held{background:var(--text);color:var(--ground)}
+.key:active{opacity:.6}
+@media (max-width:520px){.keyrow{gap:3px}.key{font-size:19px}}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<div id="line" hidden></div>
+<div id="body" hidden></div>
+<div id="offer" hidden></div>
+<div id="stage" hidden></div>
+<div id="veil" hidden></div>
+<div id="sheet" hidden></div>
+<div id="field" hidden>
+  <button id="leave" class="flip"></button>
+  <div id="entry">
+    <div id="typed" hidden></div>
+    <input id="real" hidden enterkeyhint="go" autocapitalize="off" autocomplete="off" spellcheck="false">
+    <span id="found" class="num" hidden></span>
+    <button id="wipe" hidden></button>
+  </div>
+  <button id="mic" hidden></button>
+  <button id="findPrev" hidden></button>
+  <button id="findNext" hidden></button>
+</div>
+<div id="keys" hidden></div>
+<button id="mini" hidden></button>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var arabic = !/^en/i.test(navigator.language || 'ar');
+document.documentElement.lang = arabic ? 'ar' : 'en';
+document.documentElement.dir = arabic ? 'rtl' : 'ltr';
+
+var W = {
+  goOn: ['من %', 'From %'], minutesLeft: ['، باقي % د', ', % min left'], hoursLeft: ['، باقي % ساعة', ', % h left'], goOnLast: ['أكمل آخر فيديو', 'Go on with the last video'], goOnNow: ['أكمل المشاهدة', 'Go on watching'], notNow: ['ليس الآن', 'Not now'],
+  phoneSound: ['صوت محيطي من الجوال', "Surround sound of the phone"], phoneSoundNote: ['يفتح إعدادات الصوت: Dolby Atmos وSpatial Sound', 'Opens the sound settings: Dolby Atmos and Spatial Sound'],
+  subsShort: ['الاشتراكات', 'Subs'], historyShort: ['السجل', 'History'], toolVoices: ['بدون موسيقى', 'No music'], stripShow: ['مقترحات', 'Up next'], stripHide: ['إخفاء', 'Hide'], searchShort: ['بحث', 'Search'], pageUp: ['صفحة لأعلى', 'Page up'], pageDown: ['صفحة لأسفل', 'Page down'],
+  playPause: ['تشغيل أو إيقاف', 'Play or pause'], ahead10: ['تقديم 10 ثوانٍ', '10 seconds ahead'], prevVideo: ['السابق', 'Previous'], nextVideo: ['التالي', 'Next'], stripMore: ['فيديوهات أكثر', 'More videos'], stripLess: ['فيديوهات سابقة', 'Earlier videos'], toList: ['إلى القائمة', 'To the list'],
+  carFront: ['صفحة رئيسية سريعة', 'Quick front page'], carFrontNote: ['يرسمها التطبيق بدل صفحة يوتيوب، فتستجيب للمس أسرع', "Drawn by the app instead of YouTube's page, so it answers touch sooner"],
+  carMedia: ['مشغل صوت أثناء القيادة', 'Sound player for the drive'], carMediaNote: ['صورة ثابتة وصوت في Android Auto. قد يفتح بدل صفحة الفيديوهات، فأطفئه إن اختفت', 'A still picture and sound in Android Auto. It may open instead of the videos; turn it off if they are gone'],
+  soundOnly: ['صوت فقط', 'Sound only'], soundOnlyNote: ['بدون صورة، وبأقل بيانات', 'No picture, and the least data'],
+  queue: ['التالي في الدور', 'Up next'], queueFirst: ['شغّله بعد هذا', 'Play after this one'], queueLast: ['أضفه لآخر الدور', 'Add to the end of the queue'], queued: ['أُضيف إلى الدور', 'Added to the queue'], queueNote: ['تشتغل بالترتيب عند نهاية الفيديو الحالي، أو عند الضغط على «التالي» من شاشة القفل.', 'They play in this order when the video ends, or when Next is pressed on the lock screen.'], queueNone: ['الدور فارغ. اضغط مطولًا على أي فيديو واختر «شغّله بعد هذا».', 'Nothing here. Press long on a video and choose Play after this one.'], sooner: ['تقديمه في الترتيب', 'Move it up'], queueClear: ['تفريغ الدور', 'Clear the queue'],
+  lockButton: ['الزر الأول في شاشة القفل', 'First button on the lock screen'], lockBack: ['ترجيع 10 ثوانٍ', '10 seconds back'], lockPrev: ['الفيديو السابق', 'Previous video'], lockNote: ['بجانبه التشغيل والتالي وتقديم 10 ثوانٍ والتكرار. أندرويد يسمح بخمسة أزرار فقط.', 'Next to it are play, next, 10 seconds ahead and repeat. Android has room for five.'],
+  voiceOnly: ['إزالة الموسيقى', 'Remove the music'], voiceOnlyNote: ['يبقى صوت الناس فقط، في أي فيديو', "Only people's voices stay, in any video"], voiceStarts: ['تُفصل الموسيقى الآن، ويبدأ الفيديو بعد لحظات', 'Taking the music out; the video starts in a moment'], voiceless: ['تعذّر فصل الموسيقى هنا، فالصوت أصلي', "The music couldn't be taken out here, so this is the original sound"],
+  strong: ['دقة إزالة الموسيقى', 'How well music is removed'], strongOff: ['سريعة', 'Quick'], strongOffNote: ['تكفي للكلام فوق موسيقى، وتوفّر البطارية', 'Enough for speech over music, and easy on the battery'], strongOnes: ['عالية', 'Thorough'], strongNote: ['أفضل للأغاني والعزف المنفرد، وتستهلك بطارية أكثر', 'Better for songs and instruments on their own; uses more battery'], strongCost: ['أفضل للأغاني والعزف المنفرد، وتستهلك بطارية أكثر. التحميل 30 ميجا', 'Better for songs and instruments on their own; uses more battery. The download is 30 MB'], voiceTired: ['الجوال لا يلحق على الدقة العالية الآن، فرجعت السريعة لخمس دقائق', "The phone can't keep up with thorough removal now; quick for five minutes"],
+  modelNote: ['إضافة اختيارية، {n} ميجا', 'Optional add-on, {n} MB'], modelWhat: ['يفصل الذكاء الاصطناعي صوت الناس عن الموسيقى والإيقاع على جوالك، في أي فيديو. تحتاج إلى تحميل ملفاته مرة واحدة.', "AI on your phone separates people's voices from music and beat, in any video. Its files are downloaded once."],
+  modelCost: ['التحميل {n} ميجا، وتشغل كلها 59 ميجا من مساحة الجوال', 'The download is {n} MB; all of it takes 59 MB of storage'], modelGet: ['تحميل', 'Download'], modelStop: ['إيقاف', 'Stop'], modelLoad: ['جارٍ التحميل', 'Downloading'], modelOpen: ['جارٍ التجهيز', 'Preparing'], 
+  modelFailed: ['توقف التحميل. تأكد من الاتصال، وسيكمل من حيث وقف', 'The download stopped. Check your connection; it goes on from where it was'], modelFull: ['لا توجد مساحة كافية. فرّغ نحو 100 ميجا ثم أعد المحاولة', 'Not enough storage. Free about 100 MB and try again'], modelRemove: ['حذف الموديل والمكتبة', 'Delete the model and its engine'], modelRemoveNote: ['يفرّغ {n} ميجا وتتوقف إزالة الموسيقى. يمكنك تحميلها مرة أخرى', 'Frees {n} MB and music removal stops. You can download it again'], strongRemove: ['حذف الدقة العالية فقط', 'Delete only the thorough one'], strongRemoveNote: ['يفرّغ 30 ميجا، وتبقى السريعة', 'Frees 30 MB; the quick one stays'], sureRemove: ['اضغط مرة أخرى للحذف', 'Press again to delete'],
+  plain: ['نسخة بدون موسيقى', 'A version without music'], plainNote: ['يبحث في يوتيوب عن نفس العمل بصوت بشري فقط', 'Looks on YouTube for the same one with voices only'], noBeat: ['بدون إيقاع', 'Without a beat'], noBeatNote: ['الأنسب للشيلات والأغاني', 'Best for songs'], noMusic: ['بدون موسيقى', 'Without music'], noMusicNote: ['الأنسب للأناشيد والمقاطع', 'Best for nasheeds and clips'],
+  plainAll: ['كل بحث بدون موسيقى', 'Every search without music'], plainAllNote: ['تُضاف العبارة تلقائيًا لكل ما تبحث عنه في يوتيوب، كتابةً أو بالصوت', 'The words are added to all you search for on YouTube, typed or aloud'], plainOff: ['متوقف', 'Off'],
+  repeat: ['تكرار', 'Repeat'], againOff: ['بدون تكرار', "Don't repeat"], againAll: ['الفيديو كاملًا', 'The whole video'], againPart: ['مقطع منه', 'A part of it'], againPartNote: ['يبدأ من مكانك الآن، ثم حدد نهايته', 'Starts where you are now, then set its end'],
+  from: ['من', 'From'], to: ['إلى', 'To'], here: ['هنا', 'Here'], earlierS: ['ثانية للخلف', 'A second earlier'], laterS: ['ثانية للأمام', 'A second later'], againNote: ['اضغط «هنا» عندما يصل الفيديو إلى المكان الذي تريده. يتوقف التكرار عند الانتقال لفيديو آخر.', 'Press Here when the video is at the place you want. Another video plays without repeating.'],
+  captions: ['ترجمة عربية تلقائية', 'Arabic subtitles by themselves'], capMade: ['إذا أضافها صاحب الفيديو', 'When the maker added them'], capMadeNote: ['ترجمة مكتوبة، وهي الأدق', 'Written by people, the most accurate'], capAny: ['دائمًا', 'Always'], capAnyNote: ['وإذا لم توجد، يترجمها يوتيوب آليًا', 'Translated by YouTube when there are none'], capNote: ['لا تظهر في الفيديوهات العربية. ويمكنك إيقافها لأي فيديو من زر الترجمة فيه.', 'Not for videos in Arabic. The button in the video still turns them off.'],
+  front: ['قوائم يوتيوب', "YouTube's lists"], hideSeen: ['إخفاء ما شاهدته', 'Hide what you have watched'], hideSeenNote: ['من الصفحة الرئيسية فقط، إذا شاهدت 80% من الفيديو أو أكثر', 'From the front page only, once 80% of a video was watched'],
+  noPreviews: ['إيقاف المعاينة التلقائية', 'No automatic previews'], noPreviewsNote: ['لا تشتغل الفيديوهات وحدها وأنت تتصفح القوائم', "Videos don't start by themselves while you scroll the lists"],
+  hidden: ['قنوات وكلمات مخفية', 'Hidden channels and words'], hiddenNote: ['تختفي من الصفحة الرئيسية ومن المقترحات تحت الفيديو، وتبقى في البحث. لإخفاء قناة، اضغط مطولًا على أي فيديو لها.', 'Left out of the front page and of what is suggested under a video, but not of the search. To hide a channel, press long on one of its videos.'],
+  addWord: ['كلمة في العنوان أو اسم القناة', "A word in the title or the channel's name"], add: ['إضافة', 'Add'], aChannel: ['قناة', 'Channel'], aWord: ['كلمة', 'Word'], noHidden: ['لا يوجد شيء مخفي', 'Nothing is hidden'], hideChannel: ['إخفاء هذه القناة', 'Hide this channel'], channelGone: ['أُخفيت القناة', 'Channel hidden'],
+  carSound: ['التشغيل مع بلوتوث السيارة', "Play with the car's Bluetooth"], carSoundNote: ['يكمل آخر ما كنت تسمعه عند اتصال الجوال بالسيارة، صوت فقط', 'Goes on with what you heard last when the phone connects to the car, sound only'], carDevice: ['بلوتوث السيارة', "The car's Bluetooth"], carPick: ['اختر الجهاز', 'Choose it'], carNone: ['لا توجد أجهزة صوت مقترنة. اقرن الجوال بالسيارة أولًا من إعدادات البلوتوث.', 'No paired sound devices. Pair the phone with the car first, in the Bluetooth settings.'], carPickNote: ['اختر جهاز السيارة وليس السماعة، حتى لا يبدأ الصوت كلما لبست السماعة.', "Choose the car, not your headphones, or the sound begins whenever you put them on."], noBluetooth: ['اسمح بالأجهزة القريبة من إعدادات الجوال', "Allow nearby devices in the phone's settings"],
+  voice: ['البحث بالصوت', 'Search by voice'], voiceShort: ['بحث صوتي', 'Voice'], speak: ['تكلّم الآن', 'Speak now'], tryAgain: ['حاول مرة أخرى', 'Try again'],
+  heardNothing: ['لم أسمع شيئًا', "Didn't hear anything"], heardOffline: ['البحث بالصوت يحتاج إنترنت', 'Search by voice needs the internet'], heardFailed: ['تعذّر التعرف على الصوت', "Couldn't recognise that"], heardDenied: ['اسمح باستخدام المايكروفون من إعدادات الجوال', "Allow the microphone in the phone's settings"], heardNone: ['لا توجد خدمة تعرّف على الصوت في هذا الجوال', 'This phone has no speech recognition'],
+  noShorts: ['إخفاء Shorts', 'Hide Shorts'], noShortsNote: ['من الشريط ومن الصفحات، ويحل البحث بالصوت مكانها في الشريط', 'From the bar and the pages. Search by voice takes its place in the bar'],
+  sponsor: ['تخطي الإعلانات داخل المقطع', 'Skip sponsors inside videos'], sponsorNote: ['التي يقولها صاحب القناة، حسب ما حدده المستخدمون في SponsorBlock', 'What the maker advertises, as marked by people in SponsorBlock'],
+  slides: ['السحب للصوت والإضاءة', 'Slide for sound and brightness'], slidesNote: ['والفيديو مكبّر: يمين الشاشة للصوت، ويسارها للإضاءة', 'In full screen: sound at the right, brightness at the left'],
+  sleep: ['مؤقت النوم', 'Sleep timer'], sleepOff: ['متوقف', 'Off'], sleepEnd: ['نهاية المقطع', 'End of the video'], sleepNote: ['يوقف التشغيل وحده، حتى والشاشة مقفلة.', 'Stops playing by itself, also with the screen locked.'], minutes: ['% دقيقة', '% minutes'], left: ['باقي % د', '% min left'], sleepSet: ['يتوقف التشغيل بعد % دقيقة', 'Playing stops in % minutes'], sleepSetEnd: ['يتوقف التشغيل مع نهاية المقطع', 'Playing stops at the end of the video'], sleepUnset: ['أُلغي مؤقت النوم', 'Sleep timer is off'],
+  qWifi: ['الجودة على الواي فاي', 'Quality on Wi-Fi'], qData: ['الجودة على بيانات الجوال', 'Quality on mobile data'], qAuto: ['أعلى جودة في الفيديو، وتنزل إذا تقطّع', 'The best the video has, and less when it stutters'], qCar: ['الجودة في السيارة', 'Quality in the car'], qOne: ['الجودة', 'Quality'], qNow: ['يعرض الآن', 'Showing now'], qMost: ['أعلى جودة في هذا الفيديو', 'The best this video has'], qNote: ['أعلى جودة يفتح بها المقطع. إذا غيّرتها من ترس الفيديو يبقى اختيارك لذلك المقطع.', "The best quality a video opens with. A change from the video's own gear stays for that video."],
+  thrift: ['توفير البيانات عند الاستماع', 'Save data while listening'], thriftNote: ['على بيانات الجوال، تنزل الجودة لأقل درجة بعد 20 ثانية من قفل الشاشة أو إخفاء الفيديو', 'On mobile data, the lowest quality 20 seconds after the screen is locked or the video is hidden'],
+  hideNote: ['يبقى زر صغير في الزاوية يرجّعه', 'A small button in the corner brings it back'],
+  app: ['وضع التطبيق', 'App mode'], tubeMode: ['يوتيوب', 'YouTube'], tubeNote: ['يفتح على يوتيوب مباشرة، مثل تطبيق مستقل', 'Opens straight on YouTube, like an app of its own'], fullMode: ['متقدم', 'Advanced'], fullNote: ['متصفح كامل: تبويبات ومفضلة وكل المواقع، مع يوتيوب', 'A whole browser: tabs, favourites and every site, YouTube included'],
+  toFull: ['الوضع المتقدم', 'Advanced mode'], toTube: ['وضع يوتيوب', 'YouTube mode'], shorts: ['Shorts', 'Shorts'], subs: ['الاشتراكات', 'Subscriptions'], me: ['أنت', 'You'], options: ['خيارات', 'Options'], searchTube: ['ابحث في يوتيوب', 'Search YouTube'], tubeShield: ['حجب إعلانات يوتيوب', 'Block ads on YouTube'], leaveSite: ['العودة إلى يوتيوب', 'Back to YouTube'],
+  clearNote: ['ستخرج من حساباتك في المواقع', "You will be signed out of sites"],
+  lastNote: ['تفتح على ما كنت تتصفحه', "Opens on what you were browsing"],
+  stretchNote: ['بلا قص ولا حواف، وتتغير نسب الصورة', "No cropping or bars, changes the proportions"],
+  containNote: ['بلا قص، وقد تظهر حواف سوداء', "Nothing cropped, may leave black bars"],
+  coverNote: ['بلا حواف سوداء، وقد تُقص الأطراف', "No black bars, the edges may be cropped"],
+  autoTheme: ['حسب وضع الجوال أو السيارة', "Follows the phone or the car"],
+  more: ['أخرى', "More"],
+  pages: ['عرض المواقع', "How sites look"],
+  video: ['الفيديو', "Video"],
+  copyShort: ['نسخ', "Copy"],
+  name: ['YT One', 'YT One'],
+  search: ['ابحث أو اكتب عنوانًا', "Search or type an address"],
+  edit: ['تعديل', 'Edit'], done: ['تم', 'Done'],
+  tabs: ['التبويبات', 'Tabs'], newTab: ['تبويب جديد', 'New tab'], blank: ['الصفحة الرئيسية', 'Home'],
+  shieldsOn: ['الحماية تعمل', 'Protection is on'], shieldsOff: ['الحماية متوقفة هنا', 'Protection is off here'],
+  blockedHere: ['إعلان ومتتبع حُجب في هذه الصفحة', "ads and trackers blocked on this page"],
+  protect: ['الحماية في هذا الموقع', 'Protection on this site'],
+  protectNote: ['إذا تعطّل الموقع أو لم يفتح، أوقفها هنا فقط.', 'If the site breaks, turn it off just here.'],
+  whatNote: ['تحجب الإعلانات والمتتبعات والنوافذ المنبثقة ونوافذ الكوكيز، وتنظّف الروابط من رموز التتبع.', 'Blocks ads, trackers, pop-ups and cookie notices, and cleans tracking codes from links.'],
+  desktop: ['نسخة الكمبيوتر', 'Desktop site'], history: ['السجل', 'History'], noHistory: ['لا يوجد سجل بعد', 'Nothing here yet'],
+  hide: ['إخفاء الشريط', 'Hide the bar'],
+  copied: ['تم النسخ', 'Copied'], settings: ['الإعدادات', 'Settings'], exit: ['خروج من التطبيق', 'Exit the app'], exitShort: ['خروج', 'Exit'],
+  fill: ['عرض الفيديو المكبّر', "Full screen video"], cover: ['ملء الشاشة', "Fill the screen"], contain: ['كامل المشهد', "Whole picture"], stretch: ['تمديد', "Stretch"],
+  zoom: ['حجم الخط', 'Text size'], darkSites: ['وضع داكن للمواقع', 'Dark mode for sites'],
+  keyboard: ['كيبورد التطبيق', 'Keyboard of the app'], auto: ['تلقائي', 'Automatic'], always: ['دائمًا', 'Always'], never: ['إيقاف', 'Off'],
+  engine: ['محرك البحث', 'Search engine'],
+  shields: ['حجب الإعلانات والمتتبعات', "Block ads and trackers"],
+  builtIn: ['النسخة المرفقة مع التطبيق', 'The ones that came with the app'], updatedAt: ['آخر تحديث: ', 'Last update: '],
+  update: ['تحديث قوائم الحجب', "Update the block lists"], updating: ['جارٍ التحديث…', 'Updating…'], updated: ['تم تحديث القوائم', 'Lists updated'], notUpdated: ['لم يتم التحديث. تحقق من الإنترنت وحاول مرة أخرى.', 'Not updated. Check the connection and try again.'],
+  privacy: ['الحماية والخصوصية', "Protection and privacy"], forget: ['ابدأ من جديد كل مرة', 'Start fresh every time'], forgetNote: ['يمسح التبويبات والسجل وتسجيلات الدخول عند كل تشغيل', 'Clears tabs, history and sign-ins at every start'],
+  clear: ['مسح السجل وبيانات المواقع', 'Clear history and site data'], clearSure: ['اضغط مرة أخرى للمسح', "Press again to clear"], cleared: ['تم المسح', 'Cleared'],
+  diaryNote: ['للإبلاغ عن مشاكل الصوت. لا يحوي عناوين أو روابط.', "For reporting sound problems. Holds no titles or links."], copyDiary: ['نسخ سجل التشغيل', "Copy the playback log"],
+  crash: ['آخر عطل', 'Last crash'], copyCrash: ['نسخ التقرير', 'Copy the report'], dropCrash: ['حذف التقرير', 'Delete the report'],
+  aboutNote: ['قوائم الحجب من EasyList وuBlock Origin وListe AR، ووضع القراءة من Mozilla، والأيقونات من Phosphor، وبيانات تخطي الإعلانات من SponsorBlock (CC BY-NC-SA 4.0). رخصة GPL-3.0.', "Block lists by EasyList, uBlock Origin and Liste AR, reading view by Mozilla, icons by Phosphor, sponsor marks from SponsorBlock (CC BY-NC-SA 4.0). GPL-3.0."],
+  unsafe: ['شهادة هذا الموقع غير سليمة، فلم يُفتح', "This site's certificate is not valid, so it was not opened"],
+  space: ['مسافة', 'space'],
+  forward: ['للأمام', 'Forward'], share: ['مشاركة', 'Share'], favShort: ['مفضلة', "Favourite"], find: ['بحث في الصفحة', 'Find in page'], findShort: ['بحث', 'Find'], homeShort: ['الرئيسية', 'Home'],
+  newPrivate: ['تبويب خاص', 'Private tab'], privateNote: ['لا يُحفظ سجل ولا كوكيز، ويُمسح كل شيء عند إغلاق آخر تبويب خاص. ما تنزّله يبقى في الجوال.', 'No history or cookies are kept, and everything goes when the last private tab is closed. Downloads stay on the phone.'],
+  noPrivate: ['التبويب الخاص يحتاج تحديث Android System WebView من متجر Play', 'Private tabs need a newer Android System WebView from the Play Store'],
+  reader: ['وضع القراءة', 'Reading view'], noReader: ['لا يوجد مقال واضح في هذه الصفحة', 'No article found on this page'],
+  translate: ['ترجمة', 'Translate'], downloads: ['التنزيلات', 'Downloads'], downloading: ['بدأ التنزيل', 'Download started'], cantDownload: ['لا يمكن تنزيل هذا الملف', "This file can't be downloaded"],
+  phoneOnly: ['متاح على الجوال فقط', 'Only on the phone'], openTab: ['فتح في تبويب جديد', 'Open in a new tab'], openPrivate: ['فتح في تبويب خاص', 'Open in a private tab'],
+  copyLink: ['نسخ الرابط', 'Copy link'], shareLink: ['مشاركة', 'Share'], menuMore: ['المزيد', 'More'], advanced: ['متقدمة', 'Advanced'], unhidden: ['رجع للظهور: %', 'Shown again: %'], unqueued: ['حُذف من الدور', 'Removed from the queue'], queueGone: ['تم تفريغ الدور', 'Queue emptied'],
+  netGone: ['انقطع الاتصال، ويكمل لحاله أول ما يرجع', 'Connection lost. It goes on by itself once it is back'], netBack: ['رجع الاتصال', 'Back online'], phoneFront: ['قوائم سريعة', 'Quick lists'], phoneFrontNote: ['الرئيسية والاشتراكات يرسمها التطبيق بدل صفحة يوتيوب، فتفتح فورًا وبذاكرة أقل', "The app draws the front page and subscriptions instead of YouTube's page: there at once, with less memory"],
+  check: ['افحص التطبيق', 'Check the app'], checkNote: ['يجرّب المميزات على يوتيوب ويقول لك وش شغال', 'Tries what the app does on YouTube and says what works'], checkIntro: ['يفتح الرئيسية والبحث وفيديو في الخلفية، ويجرّب كل ميزة. ياخذ أقل من دقيقة، وتسمع صوت الفيديو لثواني. اللي كان مفتوح يبقى مثل ما هو، ما عدا الفيديو المصغّر.', 'Opens the front page, search and a video behind this page and tries everything. It takes less than a minute, and the video is heard for a few seconds. What was open stays as it is, except the small player.'],
+  checkNow: ['ابدأ الفحص', 'Start'], checkAgain: ['أعد الفحص', 'Check again'], checkCopy: ['نسخ التقرير', 'Copy report'], checking: ['يفحص الآن…', 'Checking…'], checkGood: ['كل شيء يعمل', 'Everything works'], checkBad: ['فيه % ما اشتغل. انسخ التقرير وأرسله', "% didn't work. Copy the report and send it"], checkPhone: ['الجوال', 'Phone'], checkLists: ['القوائم', 'Lists'], shareFrom: ['يبدأ من %', 'Start at %'], shareMore: ['المزيد', 'More'], copyWord: ['نسخ', 'Copy'], saveImage: ['تنزيل الصورة', 'Download image'], openImage: ['فتح الصورة', 'Open image'],
+  askCamera: ['يريد استخدام الكاميرا', 'wants to use the camera'], askMic: ['يريد استخدام المايكروفون', 'wants to use the microphone'], askBoth: ['يريد استخدام الكاميرا والمايكروفون', 'wants to use the camera and microphone'], askLocation: ['يريد معرفة موقعك', 'wants to know your location'],
+  allow: ['السماح', 'Allow'], deny: ['رفض', "Don't allow"],
+  floating: ['نافذة عائمة للفيديو', 'Floating video window'], floatingNote: ['تظهر عند الخروج من التطبيق والفيديو يعمل. إذا أوقفتها يكمل الصوت وحده.', 'Shows when you leave during a video. When off, only the sound goes on.'],
+  back: ['رجوع', 'Back'], reload: ['تحديث', 'Reload'], stop: ['إيقاف', 'Stop'], menu: ['القائمة', 'Menu'], remove: ['حذف', 'Remove'], prev: ['السابق', 'Previous'], next: ['التالي', 'Next'],
+  favourites: ['المفضلة', 'Favourites'], noFavourites: ['افتح موقعًا، ثم أضفه من القائمة.', 'Open a site, then add it from the menu.'], again: ['أكمل من حيث توقفت', "Pick up where you left off"],
+  tally: ['حُجب % إعلان ومتتبع حتى الآن', '% ads and trackers blocked so far'], nothingHere: ['لا يوجد ما يُحجب في هذه الصفحة', "Nothing to block on this page"],
+  today: ['اليوم', 'Today'], yesterday: ['أمس', 'Yesterday'], earlier: ['أقدم', 'Earlier'],
+  start: ['عند فتح التطبيق', 'When the app opens'], lastPage: ['آخر صفحة', 'Last page'], aSite: ['موقع محدد', "A site"], startNote: ['لاختيار موقع آخر، افتحه ثم ارجع إلى هنا.', 'For another site, open it and come back here.'],
+  theme: ['المظهر', 'Appearance'], light: ['فاتح', 'Light'], night: ['داكن', 'Dark'], inCar: ['في السيارة', 'In the car'], 
+  pip: ['نافذة عائمة', 'Floating video'], pipBlocked: ['النوافذ العائمة ممنوعة لهذا التطبيق. فعّلها من هذه الصفحة.', 'Floating windows are off for this app. Turn them on here.'], pipNone: ['تعذّر فتح النافذة العائمة على هذا الجوال', "This phone wouldn't open a floating window"],
+  makeDefault: ['اجعله المتصفح الافتراضي', 'Make it the default browser'], isDefault: ['YT One هو المتصفح الافتراضي', 'YT One is the default browser']
+};
+function w(k) { return W[k][arabic ? 0 : 1]; }
+
+/* Phosphor Icons, MIT */
+var I = {
+  hd: '<path d="M176,72H152a8,8,0,0,0-8,8v96a8,8,0,0,0,8,8h24a56,56,0,0,0,0-112Zm0,96H160V88h16a40,40,0,0,1,0,80Zm-64,8V136H56v40a8,8,0,0,1-16,0V80a8,8,0,0,1,16,0v40h56V80a8,8,0,0,1,16,0v96a8,8,0,0,1-16,0ZM24,48a8,8,0,0,1,8-8H224a8,8,0,0,1,0,16H32A8,8,0,0,1,24,48ZM232,208a8,8,0,0,1-8,8H32a8,8,0,0,1,0-16H224A8,8,0,0,1,232,208Z"/>',
+  gauge: '<path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/>',
+  history: '<path d="M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z"/>', historyFill: '<path d="M224,128A96,96,0,0,1,62.11,197.82a8,8,0,1,1,11-11.64A80,80,0,1,0,71.43,71.43C67.9,75,64.58,78.51,61.35,82L77.66,98.34A8,8,0,0,1,72,112H32a8,8,0,0,1-8-8V64a8,8,0,0,1,13.66-5.66L50,70.7c3.22-3.49,6.54-7,10.06-10.55A96,96,0,0,1,224,128ZM128,72a8,8,0,0,0-8,8v48a8,8,0,0,0,3.88,6.86l40,24a8,8,0,1,0,8.24-13.72L136,123.47V80A8,8,0,0,0,128,72Z"/>',
+  nextList: '<path d="M208,88H48a16,16,0,0,0-16,16v96a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V104A16,16,0,0,0,208,88Zm0,112H48V104H208v96ZM48,64a8,8,0,0,1,8-8H200a8,8,0,0,1,0,16H56A8,8,0,0,1,48,64ZM64,32a8,8,0,0,1,8-8H184a8,8,0,0,1,0,16H72A8,8,0,0,1,64,32Z"/>',
+  voices: '<path d="M144,165.68a68,68,0,1,0-71.9,0c-20.65,6.76-39.23,19.39-54.17,37.17a8,8,0,0,0,12.25,10.3C50.25,189.19,77.91,176,108,176s57.75,13.19,77.88,37.15a8,8,0,1,0,12.25-10.3C183.18,185.07,164.6,172.44,144,165.68ZM56,108a52,52,0,1,1,52,52A52.06,52.06,0,0,1,56,108ZM207.36,65.6a108.36,108.36,0,0,1,0,84.8,8,8,0,0,1-7.36,4.86,8,8,0,0,1-7.36-11.15,92.26,92.26,0,0,0,0-72.22,8,8,0,0,1,14.72-6.29ZM248,108a139,139,0,0,1-11.29,55.15,8,8,0,0,1-14.7-6.3,124.43,124.43,0,0,0,0-97.7,8,8,0,1,1,14.7-6.3A139,139,0,0,1,248,108Z"/>',
+  nomusic: '<path d="M232,48a8,8,0,0,1-8,8H176a8,8,0,0,1,0-16h48A8,8,0,0,1,232,48ZM216,88v76a36,36,0,1,1-16-29.92V88a8,8,0,0,1,16,0Zm-16,76a20,20,0,1,0-20,20A20,20,0,0,0,200,164ZM88,110.25V196a36,36,0,1,1-16-29.92V56a8,8,0,0,1,6.06-7.76l56-14a8,8,0,0,1,3.88,15.52L88,62.25v31.5l70.06-17.51a8,8,0,0,1,3.88,15.52ZM72,196a20,20,0,1,0-20,20A20,20,0,0,0,72,196Z"/>',
+  pauseFill: '<path d="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z"/>',
+  nextFill: '<path d="M208,40V216a8,8,0,0,1-16,0V146.77L72.43,221.55A15.95,15.95,0,0,1,48,208.12V47.88A15.95,15.95,0,0,1,72.43,34.45L192,109.23V40a8,8,0,0,1,16,0Z"/>',
+  prevFill: '<path d="M208,47.88V208.12a16,16,0,0,1-24.43,13.43L64,146.77V216a8,8,0,0,1-16,0V40a8,8,0,0,1,16,0v69.23L183.57,34.45A15.95,15.95,0,0,1,208,47.88Z"/>',
+  back10: '<path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/><path fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M88,112L104,101V157M147,101A19,19,0,0,1,166,120V138A19,19,0,0,1,128,138V120A19,19,0,0,1,147,101Z"/>',
+  ahead10: '<path d="M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z"/><path fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M88,112L104,101V157M147,101A19,19,0,0,1,166,120V138A19,19,0,0,1,128,138V120A19,19,0,0,1,147,101Z"/>',
+  left: '<path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/>',
+  split: '<path d="M200,40H56A16,16,0,0,0,40,56V200a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40ZM56,56h64V200H56ZM200,200H136V56h64V200Z"/>',
+  wheel: '<path d="M128,152a12,12,0,1,1,12-12A12,12,0,0,1,128,152Zm104-24A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128ZM40,128v.33a135.93,135.93,0,0,1,176,0V128a88,88,0,0,0-176,0Zm67.5,85.58L90.45,168H49.63A88.35,88.35,0,0,0,107.5,213.58ZM128,216c.83,0,1.66,0,2.49,0l20.07-53.57a16.07,16.07,0,0,1,15-10.39h47.12c.38-1.31.72-2.64,1-4a120,120,0,0,0-171.4,0c.31,1.34.65,2.67,1,4H90.45a16.08,16.08,0,0,1,15,10.4l20,53.56C126.31,216,127.15,216,128,216Zm78.37-48H165.55l-17.09,45.59A88.34,88.34,0,0,0,206.37,168Z"/>',
+  playFill: '<path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/>',
+  queue: '<path d="M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm104,56H40a8,8,0,0,0,0,16h96a8,8,0,0,0,0-16Zm0,64H40a8,8,0,0,0,0,16h96a8,8,0,0,0,0-16Zm112-24a8,8,0,0,1-3.76,6.78l-64,40A8,8,0,0,1,168,200V120a8,8,0,0,1,12.24-6.78l64,40A8,8,0,0,1,248,160Zm-23.09,0L184,134.43v51.14Z"/>',
+  phones: '<path d="M201.89,54.66A103.43,103.43,0,0,0,128.79,24H128A104,104,0,0,0,24,128v56a24,24,0,0,0,24,24H64a24,24,0,0,0,24-24V144a24,24,0,0,0-24-24H40.36A88,88,0,0,1,128,40h.67a87.71,87.71,0,0,1,87,80H192a24,24,0,0,0-24,24v40a24,24,0,0,0,24,24h16a24,24,0,0,0,24-24V128A103.41,103.41,0,0,0,201.89,54.66ZM64,136a8,8,0,0,1,8,8v40a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V136Zm152,48a8,8,0,0,1-8,8H192a8,8,0,0,1-8-8V144a8,8,0,0,1,8-8h24Z"/>',
+  lock: '<path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/>',
+  above: '<path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/>',
+  addNext: '<path d="M208,160H48a16,16,0,0,0-16,16v24a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V176A16,16,0,0,0,208,160Zm0,40H48V176H208v24Zm0-112H48a16,16,0,0,0-16,16v24a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V104A16,16,0,0,0,208,88Zm0,40H48V104H208v24ZM96,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H136V64a8,8,0,0,1-16,0V48H104A8,8,0,0,1,96,40Z"/>',
+  addLast: '<path d="M208,112H48a16,16,0,0,0-16,16v24a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V128A16,16,0,0,0,208,112Zm0,40H48V128H208v24Zm0-112H48A16,16,0,0,0,32,56V80A16,16,0,0,0,48,96H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40Zm0,40H48V56H208V80ZM160,216a8,8,0,0,1-8,8H136v16a8,8,0,0,1-16,0V224H104a8,8,0,0,1,0-16h16V192a8,8,0,0,1,16,0v16h16A8,8,0,0,1,160,216Z"/>',
+  wave: '<path d="M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,208,72Z"/>',
+  repeat: '<path d="M24,128A72.08,72.08,0,0,1,96,56H204.69L194.34,45.66a8,8,0,0,1,11.32-11.32l24,24a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L204.69,72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H51.31l10.35-10.34a8,8,0,0,0-11.32-11.32l-24,24a8,8,0,0,0,0,11.32l24,24a8,8,0,0,0,11.32-11.32L51.31,200H160a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Z"/>',
+  captions: '<path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192ZM48,136a8,8,0,0,1,8-8H72a8,8,0,0,1,0,16H56A8,8,0,0,1,48,136Zm160,0a8,8,0,0,1-8,8H104a8,8,0,0,1,0-16h96A8,8,0,0,1,208,136Zm-48,32a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16h96A8,8,0,0,1,160,168Zm48,0a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16h16A8,8,0,0,1,208,168Z"/>',
+  unseen: '<path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z"/>',
+  car: '<path d="M240,112H211.31L168,68.69A15.86,15.86,0,0,0,156.69,64H44.28A16,16,0,0,0,31,71.12L1.34,115.56A8.07,8.07,0,0,0,0,120v48a16,16,0,0,0,16,16H33a32,32,0,0,0,62,0h66a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V128A16,16,0,0,0,240,112ZM44.28,80H156.69l32,32H23ZM64,192a16,16,0,1,1,16-16A16,16,0,0,1,64,192Zm128,0a16,16,0,1,1,16-16A16,16,0,0,1,192,192Zm48-24H223a32,32,0,0,0-62,0H95a32,32,0,0,0-62,0H16V128H240Z"/>',
+  blue: '<path d="M196.8,169.6,141.33,128,196.8,86.4a8,8,0,0,0,0-12.8l-64-48A8,8,0,0,0,120,32v80L68.8,73.6a8,8,0,0,0-9.6,12.8L114.67,128,59.2,169.6a8,8,0,1,0,9.6,12.8L120,144v80a8,8,0,0,0,12.8,6.4l64-48a8,8,0,0,0,0-12.8ZM136,48l42.67,32L136,112Zm0,160V144l42.67,32Z"/>',
+  still: '<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,88h80v80H40Zm96-16V56h32V72Zm-16,0H88V56h32Zm0,112v16H88V184Zm16,0h32v16H136Zm0-16V88h80v80Zm80-96H184V56h32ZM72,56V72H40V56ZM40,184H72v16H40Zm176,16H184V184h32v16Z"/>',
+  ban: '<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm88,104a87.56,87.56,0,0,1-20.41,56.28L71.72,60.4A88,88,0,0,1,216,128ZM40,128A87.56,87.56,0,0,1,60.41,71.72L184.28,195.6A88,88,0,0,1,40,128Z"/>',
+  minus: '<path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/>',
+  play: '<path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/>',
+  mic: '<path d="M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"/>',
+  micFill: '<path d="M80,128V64a48,48,0,0,1,96,0v64a48,48,0,0,1-96,0Zm128,0a8,8,0,0,0-16,0,64,64,0,0,1-128,0,8,8,0,0,0-16,0,80.11,80.11,0,0,0,72,79.6V240a8,8,0,0,0,16,0V207.6A80.11,80.11,0,0,0,208,128Z"/>',
+  skip: '<path d="M248.67,114.66,160.48,58.5A15.91,15.91,0,0,0,136,71.84v37.3L56.48,58.5A15.91,15.91,0,0,0,32,71.84V184.16A15.92,15.92,0,0,0,56.48,197.5L136,146.86v37.3a15.92,15.92,0,0,0,24.48,13.34l88.19-56.16a15.8,15.8,0,0,0,0-26.68ZM48,183.94V72.07L135.82,128Zm104,0V72.07L239.82,128Z"/>',
+  sun: '<path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/>',
+  timer: '<path d="M128,40a96,96,0,1,0,96,96A96.11,96.11,0,0,0,128,40Zm0,176a80,80,0,1,1,80-80A80.09,80.09,0,0,1,128,216ZM173.66,90.34a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32-11.32l40-40A8,8,0,0,1,173.66,90.34ZM96,16a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H104A8,8,0,0,1,96,16Z"/>',
+  wifi: '<path d="M140,204a12,12,0,1,1-12-12A12,12,0,0,1,140,204ZM237.08,87A172,172,0,0,0,18.92,87,8,8,0,0,0,29.08,99.37a156,156,0,0,1,197.84,0A8,8,0,0,0,237.08,87ZM205,122.77a124,124,0,0,0-153.94,0A8,8,0,0,0,61,135.31a108,108,0,0,1,134.06,0,8,8,0,0,0,11.24-1.3A8,8,0,0,0,205,122.77Zm-32.26,35.76a76.05,76.05,0,0,0-89.42,0,8,8,0,0,0,9.42,12.94,60,60,0,0,1,70.58,0,8,8,0,1,0,9.42-12.94Z"/>',
+  cell: '<path d="M168,72V200a8,8,0,0,1-16,0V72a8,8,0,0,1,16,0Zm32-48a8,8,0,0,0-8,8V200a8,8,0,0,0,16,0V32A8,8,0,0,0,200,24Zm-80,80a8,8,0,0,0-8,8v88a8,8,0,0,0,16,0V112A8,8,0,0,0,120,104ZM80,144a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V152A8,8,0,0,0,80,144ZM40,184a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-8A8,8,0,0,0,40,184Z"/>',
+  ear: '<path d="M201.89,54.66A103.43,103.43,0,0,0,128.79,24H128A104,104,0,0,0,24,128v56a24,24,0,0,0,24,24H64a24,24,0,0,0,24-24V144a24,24,0,0,0-24-24H40.36A88,88,0,0,1,128,40h.67a87.71,87.71,0,0,1,87,80H192a24,24,0,0,0-24,24v40a24,24,0,0,0,24,24h16a24,24,0,0,0,24-24V128A103.41,103.41,0,0,0,201.89,54.66ZM64,136a8,8,0,0,1,8,8v40a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V136Zm152,48a8,8,0,0,1-8,8H192a8,8,0,0,1-8-8V144a8,8,0,0,1,8-8h24Z"/>',
+  bolt: '<path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/>',
+  boltFill: '<path d="M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z"/>',
+  subs: '<path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224Zm-3.56-110.66-48-32A8,8,0,0,0,104,88v64a8,8,0,0,0,12.44,6.66l48-32a8,8,0,0,0,0-13.32ZM120,137.05V103l25.58,17Z"/>',
+  subsFill: '<path d="M168,224a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM232,64V176a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V64A24,24,0,0,1,48,40H208A24,24,0,0,1,232,64Zm-68,56a8,8,0,0,0-3.41-6.55l-40-28A8,8,0,0,0,108,92v56a8,8,0,0,0,12.59,6.55l40-28A8,8,0,0,0,164,120Z"/>',
+  me: '<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.83,87.83,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z"/>',
+  meFill: '<path d="M172,120a44,44,0,1,1-44-44A44.05,44.05,0,0,1,172,120Zm60,8A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88.09,88.09,0,0,0-91.47-87.93C77.43,41.89,39.87,81.12,40,128.25a87.65,87.65,0,0,0,22.24,58.16A79.71,79.71,0,0,1,84,165.1a4,4,0,0,1,4.83.32,59.83,59.83,0,0,0,78.28,0,4,4,0,0,1,4.83-.32,79.71,79.71,0,0,1,21.79,21.31A87.62,87.62,0,0,0,216,128Z"/>',
+  dots: '<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm12-88a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,128Zm-88,0a12,12,0,1,1-12-12A12,12,0,0,1,96,128Z"/>',
+  dotsFill: '<path d="M128,24A104,104,0,1,0,232,128,104.13,104.13,0,0,0,128,24ZM84,140a12,12,0,1,1,12-12A12,12,0,0,1,84,140Zm44,0a12,12,0,1,1,12-12A12,12,0,0,1,128,140Zm44,0a12,12,0,1,1,12-12A12,12,0,0,1,172,140Z"/>',
+  tube: '<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm48.24-94.78-64-40A8,8,0,0,0,100,88v80a8,8,0,0,0,12.24,6.78l64-40a8,8,0,0,0,0-13.56ZM116,153.57V102.43L156.91,128Z"/>',
+  windows: '<path d="M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM184,88v16H40V88Zm0,112H40V120H184v80Zm32-32H200V88a16,16,0,0,0-16-16H72V56H216Z"/>',
+  back: '<path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/>',
+  fwd: '<path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/>',
+  reload: '<path d="M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z"/>',
+  stop: '<path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/>',
+  home: '<path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/>',
+  menu: '<path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/>',
+  search: '<path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/>',
+  find: '<path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/>',
+  plus: '<path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/>',
+  star: '<path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/>',
+  share: '<path d="M176,160a39.89,39.89,0,0,0-28.62,12.09l-46.1-29.63a39.8,39.8,0,0,0,0-28.92l46.1-29.63a40,40,0,1,0-8.66-13.45l-46.1,29.63a40,40,0,1,0,0,55.82l46.1,29.63A40,40,0,1,0,176,160Zm0-128a24,24,0,1,1-24,24A24,24,0,0,1,176,32ZM64,152a24,24,0,1,1,24-24A24,24,0,0,1,64,152Zm112,72a24,24,0,1,1,24-24A24,24,0,0,1,176,224Z"/>',
+  clock: '<path d="M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z"/>',
+  copy: '<path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/>',
+  pulse: '<path d="M240,128a8,8,0,0,1-8,8H204.94l-37.78,75.58A8,8,0,0,1,160,216h-.4a8,8,0,0,1-7.08-5.14L95.35,60.76,63.28,131.31A8,8,0,0,1,56,136H24a8,8,0,0,1,0-16H50.85L88.72,36.69a8,8,0,0,1,14.76.46l57.51,151,31.85-63.71A8,8,0,0,1,200,120h32A8,8,0,0,1,240,128Z"/>',
+  power: '<path d="M120,128V48a8,8,0,0,1,16,0v80a8,8,0,0,1-16,0Zm60.37-78.7a8,8,0,0,0-8.74,13.4C194.74,77.77,208,101.57,208,128a80,80,0,0,1-160,0c0-26.43,13.26-50.23,36.37-65.3a8,8,0,0,0-8.74-13.4C47.9,67.38,32,96.06,32,128a96,96,0,0,0,192,0C224,96.06,208.1,67.38,180.37,49.3Z"/>',
+  gear: '<path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/>',
+  screen: '<path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224Z"/>',
+  globe: '<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V88H40V56Zm0,144H40V104H216v96Z"/>',
+  translate: '<path d="M247.15,212.42l-56-112a8,8,0,0,0-14.31,0l-21.71,43.43A88,88,0,0,1,108,126.93,103.65,103.65,0,0,0,135.69,64H160a8,8,0,0,0,0-16H104V32a8,8,0,0,0-16,0V48H32a8,8,0,0,0,0,16h87.63A87.76,87.76,0,0,1,96,116.35a87.74,87.74,0,0,1-19-31,8,8,0,1,0-15.08,5.34A103.63,103.63,0,0,0,84,127a87.55,87.55,0,0,1-52,17,8,8,0,0,0,0,16,103.46,103.46,0,0,0,64-22.08,104.18,104.18,0,0,0,51.44,21.31l-26.6,53.19a8,8,0,0,0,14.31,7.16L148.94,192h70.11l13.79,27.58A8,8,0,0,0,240,224a8,8,0,0,0,7.15-11.58ZM156.94,176,184,121.89,211.05,176Z"/>',
+  book: '<path d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64ZM160,88h40a8,8,0,0,1,0,16H160a8,8,0,0,1,0-16Zm48,40a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,128Zm0,32a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,160Z"/>',
+  mask: '<path d="M248,112H220.08l-47.5-65.41a16,16,0,0,0-25.31-.72l-12.85,14.9-.2.23a7.95,7.95,0,0,1-12.44,0l-.2-.23-12.85-14.9a16,16,0,0,0-25.31.72L35.92,112H8a8,8,0,0,0,0,16H248a8,8,0,0,0,0-16ZM96.34,56l.19.23,12.85,14.89a24,24,0,0,0,37.24,0l12.85-14.89c.06-.08.1-.15.17-.23l40.66,56H55.69ZM180,144a36,36,0,0,0-35.77,32H111.77a36,36,0,1,0-1.83,16h36.12A36,36,0,1,0,180,144ZM76,200a20,20,0,1,1,20-20A20,20,0,0,1,76,200Zm104,0a20,20,0,1,1,20-20A20,20,0,0,1,180,200Z"/>',
+  pip: '<path d="M216,48H40A16,16,0,0,0,24,64V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V64A16,16,0,0,0,216,48ZM40,64H216v56H136a8,8,0,0,0-8,8v64H40ZM216,192H144V136h72v56Z"/>',
+  expand: '<path d="M216,48V88a8,8,0,0,1-16,0V56H168a8,8,0,0,1,0-16h40A8,8,0,0,1,216,48ZM88,200H56V168a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H88a8,8,0,0,0,0-16Zm120-40a8,8,0,0,0-8,8v32H168a8,8,0,0,0,0,16h40a8,8,0,0,0,8-8V168A8,8,0,0,0,208,160ZM88,40H48a8,8,0,0,0-8,8V88a8,8,0,0,0,16,0V56H88a8,8,0,0,0,0-16Z"/>',
+  save: '<path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/>',
+  image: '<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/>',
+  sound: '<path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/>',
+  erase: '<path d="M216,40H68.53a16.08,16.08,0,0,0-13.72,7.77L9.14,123.88a8,8,0,0,0,0,8.24l45.67,76.11A16.08,16.08,0,0,0,68.53,216H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM61.67,204.12,68.53,200h0ZM216,200H68.53l-43.2-72,43.2-72H216ZM106.34,146.34,124.69,128l-18.35-18.34a8,8,0,0,1,11.32-11.32L136,116.69l18.34-18.35a8,8,0,0,1,11.32,11.32L147.31,128l18.35,18.34a8,8,0,0,1-11.32,11.32L136,139.31l-18.34,18.35a8,8,0,0,1-11.32-11.32Z"/>',
+  shift: '<path d="M229.66,114.34l-96-96a8,8,0,0,0-11.32,0l-96,96A8,8,0,0,0,32,128H72v80a16,16,0,0,0,16,16h80a16,16,0,0,0,16-16V128h40a8,8,0,0,0,5.66-13.66ZM176,112a8,8,0,0,0-8,8v88H88V120a8,8,0,0,0-8-8H51.31L128,35.31,204.69,112Z"/>',
+  enter: '<path d="M200,32V176a8,8,0,0,1-8,8H67.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48a8,8,0,0,1,11.32,11.32L67.31,168H184V32a8,8,0,0,1,16,0Z"/>',
+  up: '<path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/>',
+  down: '<path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>',
+  right: '<path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/>',
+  check: '<path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/>',
+  shield: '<path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/>',
+  unshield: '<path d="M53.92,34.62A8,8,0,0,0,40.26,42,16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.27,47,25.53a8,8,0,0,0,4.2,0c1.36-.37,31.27-8.78,57.09-34.72l14.89,16.38a8,8,0,1,0,11.84-10.76Zm74.07,189a128.48,128.48,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56h3.71L176.41,193.15A129.26,129.26,0,0,1,128,223.62ZM224,56v56c0,20.58-3.89,39.61-11.56,56.59A8,8,0,1,1,197.86,162c6.73-14.89,10.14-31.71,10.14-50V56L98.52,56a8,8,0,1,1,0-16H208A16,16,0,0,1,224,56Z"/>',
+  trash: '<path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/>',
+  keys: '<path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192Zm-16-64a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,128Zm0-32a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,96ZM72,160a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16h8A8,8,0,0,1,72,160Zm96,0a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,160Zm40,0a8,8,0,0,1-8,8h-8a8,8,0,0,1,0-16h8A8,8,0,0,1,208,160Z"/>',
+  text: '<path d="M87.24,52.59a8,8,0,0,0-14.48,0l-64,136a8,8,0,1,0,14.48,6.81L39.9,160h80.2l16.66,35.4a8,8,0,1,0,14.48-6.81ZM47.43,144,80,74.79,112.57,144ZM200,96c-12.76,0-22.73,3.47-29.63,10.32a8,8,0,0,0,11.26,11.36c3.8-3.77,10-5.68,18.37-5.68,13.23,0,24,9,24,20v3.22A42.76,42.76,0,0,0,200,128c-22.06,0-40,16.15-40,36s17.94,36,40,36a42.73,42.73,0,0,0,24-7.25,8,8,0,0,0,16-.75V132C240,112.15,222.06,96,200,96Zm0,88c-13.23,0-24-9-24-20s10.77-20,24-20,24,9,24,20S213.23,184,200,184Z"/>',
+  moon: '<path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/>',
+  moonPage: '<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/>',
+  bug: '<path d="M144,92a12,12,0,1,1,12,12A12,12,0,0,1,144,92ZM100,80a12,12,0,1,0,12,12A12,12,0,0,0,100,80Zm116,64A87.76,87.76,0,0,1,213,167l22.24,9.72A8,8,0,0,1,232,192a7.89,7.89,0,0,1-3.2-.67L207.38,182a88,88,0,0,1-158.76,0L27.2,191.33A7.89,7.89,0,0,1,24,192a8,8,0,0,1-3.2-15.33L43,167A87.76,87.76,0,0,1,40,144v-8H16a8,8,0,0,1,0-16H40v-8a87.76,87.76,0,0,1,3-23L20.8,79.33a8,8,0,1,1,6.4-14.66L48.62,74a88,88,0,0,1,158.76,0l21.42-9.36a8,8,0,0,1,6.4,14.66L213,89.05a87.76,87.76,0,0,1,3,23v8h24a8,8,0,0,1,0,16H216ZM56,120H200v-8a72,72,0,0,0-144,0Zm64,95.54V136H56v8A72.08,72.08,0,0,0,120,215.54ZM200,144v-8H136v79.54A72.08,72.08,0,0,0,200,144Z"/>',
+  homeFill: '<path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/>',
+  shieldFill: '<path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm-34.32,69.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/>',
+  starFill: '<path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"/>',
+  menuFill: '<path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z"/>',
+  backFill: '<path d="M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z"/>',
+  searchFill: '<path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"/>',
+  upFill: '<path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/>',
+  downFill: '<path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>',
+  stopFill: '<path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/>',
+  logo: '<g transform="translate(-142 -142) scale(5)"><path d="M39.75,36.75H68.25A10,10 0 0 1 78.25,46.75V61.25A10,10 0 0 1 68.25,71.25H39.75A10,10 0 0 1 29.75,61.25V46.75A10,10 0 0 1 39.75,36.75Z"/><path fill="#14b8a9" d="M47.05,48.28L50.22,54.00L47.05,59.72L46.91,60.05L46.85,60.40L46.85,60.58L46.91,60.93L47.04,61.26L47.24,61.55L47.37,61.68L47.51,61.79L47.82,61.97L48.16,62.07L48.51,62.10L48.86,62.05L49.19,61.92L61.59,55.42L61.75,55.32L61.89,55.21L62.03,55.08L62.14,54.94L62.24,54.79L62.32,54.62L62.38,54.45L62.43,54.27L62.45,54.09L62.45,53.91L62.43,53.73L62.38,53.55L62.32,53.38L62.24,53.21L62.14,53.06L62.03,52.92L61.89,52.79L61.75,52.68L61.59,52.58L49.03,46.01L48.69,45.92L48.51,45.90L48.33,45.90L47.98,45.97L47.66,46.11L47.51,46.21L47.24,46.45L47.04,46.74L46.97,46.90L46.91,47.07L46.85,47.42L46.85,47.60L46.91,47.95Z"/></g>'
+};
+function svg(k, cls) { return '<svg viewBox="0 0 256 256"' + (cls ? ' class="' + cls + '"' : '') + '>' + I[k] + '</svg>'; }
+
+var ENGINES = {
+  google: ['Google', 'https://www.google.com/search?q='], brave: ['Brave', 'https://search.brave.com/search?q='],
+  duck: ['DuckDuckGo', 'https://duckduckgo.com/?q='], youtube: ['YouTube', 'https://m.youtube.com/results?search_query=']
+};
+var DEFAULT_TILES = [
+  { t: 'YouTube', u: 'https://m.youtube.com/' }, { t: 'YouTube Music', u: 'https://music.youtube.com/' },
+  { t: 'Google', u: 'https://www.google.com/' }, { t: arabic ? 'ويكيبيديا' : 'Wikipedia', u: arabic ? 'https://ar.wikipedia.org/' : 'https://en.wikipedia.org/' },
+  { t: 'X', u: 'https://x.com/' }, { t: 'Instagram', u: 'https://www.instagram.com/' }
+];
+
+function read(key, fallback) { try { return JSON.parse(App.get(key)) || fallback; } catch (e) { return fallback; } }
+function write(key, v) { App.put(key, JSON.stringify(v)); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function hostOf(u) { var m = /^[a-z]+:\/\/([^\/?#:]+)/i.exec(u || ''); return m ? m[1].replace(/^(www|m)\./, '') : ''; }
+function pathOf(u) { return (/^[a-z]+:\/\/[^\/]+(\/[^?#]*)/i.exec(u || '') || ['', '/'])[1]; }
+function run(name, arg) { App.run(name, arg === undefined ? '' : String(arg)); }
+/** Leaves what is already there alone: replacing a button while a finger is on it loses the touch. */
+function put(id, html) { var el = $(id); if (el.shown === html) return false; el.shown = html; el.innerHTML = html; return true; }
+
+var S = { tabs: [], url: '', site: '', progress: 100 };
+var tiles = read('tiles', DEFAULT_TILES), engine = App.get('engine') || 'google';
+var panel = '', editing = false, collapsed = App.get('collapsed') === '1', tubeCollapsed = App.get('tubeCollapsed') === '1', field = '', typed = '', target = 'google', found = null, link = {}, asking = {}, choosing = '', barUp = false;
+var layer = arabic ? 'ar' : 'en', shift = false, letters = layer, lastLayout = '', lastChrome = '', clearArmed = false, updating = false;
+
+/* ---------- which part of the screen is ours ---------- */
+function draw() {
+  var tube = S.app === 'youtube', onTube = tube && (!S.url || hostOf(S.url) === 'youtube.com') && !S.secret, watching = onTube && !S.rail && /^\/watch/.test(pathOf(S.url));
+  // what is open keeps the bar it was opened from
+  if (!panel) barUp = !!S.bar;
+  var bare = watching && !barUp;
+  // the car: a video has the screen, and everything of ours floats
+  var floats = onTube && S.car && S.rail, onStage = floats && /^\/watch/.test(pathOf(S.url)) && !panel && !field;
+  var home = !S.url && !tube, side = S.rail ? 'rail' : 'dock', finding = panel === 'find', steps = finding && !!found && S.ownKeyboard;
+  // the video that was watched last, over YouTube's front page and above the bar
+  var offering = onTube && !S.rail && !panel && !field && !tubeCollapsed && S.offer && S.last && pathOf(S.url) === '/';
+  var typing = (panel === 'search' || finding) && !steps, keysUp = typing && S.ownKeyboard;
+  // looking for a word while the page stays in view: only the phone's own keyboard leaves room for it
+  var mode = field ? 'keys:232' : floats ? panel ? 'full:bare' : onStage ? 'stage' : 'float' : steps || finding && !S.ownKeyboard && !S.rail ? side : panel ? 'full:' + (bare ? 'bare' : watching ? 'over' : side) : home ? 'full:' + side : bare ? 'bare' : (tube ? onTube && tubeCollapsed : collapsed) ? 'mini' : watching ? 'over' : offering ? 'card' : side;
+  if (mode !== lastLayout) run('layout', lastLayout = mode);
+  // a private tab is always dark: seen at a glance, and less so by others
+  var dark = S.secret || S.theme === 'dark' || S.theme !== 'light' && S.night;
+  // next to YouTube's page the bars have its own colour
+  var tint = onTube && !PAGES[panel] && !field && S.tint || '';
+  if (tint) dark = parseInt(tint.slice(3, 5), 16) < 128;
+  document.body.className = document.documentElement.className = side + (dark ? ' dark' : '') + (typing ? ' typing' : '') + (onTube ? ' tube' : '') + (bare ? ' bare' : '') + (floats ? ' floats' : '');
+  if (tint) document.body.style.setProperty('--ground', tint); else document.body.style.removeProperty('--ground');
+  document.body.style.setProperty('--kb', keysUp ? '232px' : '0px');
+  var chrome = getComputedStyle(document.body).getPropertyValue('--ground').trim() + (dark ? ' dark' : ' light');
+  if (chrome !== lastChrome) run('chrome', lastChrome = chrome);
+
+  var small = mode === 'mini';
+  $('mini').hidden = !small;
+  if (small) put('mini', svg(S.rail ? 'right' : 'up'));
+  if (offering && $('offer').hidden) { $('offer').classList.add('in'); $('offer').style.transform = $('offer').style.opacity = ''; }
+  $('offer').hidden = !offering;
+  if (offering) put('offer', offerCard());
+  $('nav').hidden = small || !!field || typing || bare || onStage;
+  $('nav').classList.toggle('away', floats && !panel && !navShown);
+  $('stage').hidden = !onStage;
+  if (onStage) drawStage();
+  if (!$('nav').hidden) put('nav', steps ? stepsBar() : onTube ? places() : tube ? visiting() : S.rail ? rail() : dock());
+  $('line').hidden = $('nav').hidden || home || S.progress >= 100;
+  $('line').style.transform = (S.rail ? 'scaleY(' : 'scaleX(') + S.progress / 100 + ')';
+
+  $('field').hidden = !typing || !!field;
+  $('typed').hidden = !S.ownKeyboard;
+  $('real').hidden = S.ownKeyboard;
+  $('wipe').hidden = !typed;
+  $('mic').hidden = panel !== 'search' || !!typed;
+  $('findPrev').hidden = $('findNext').hidden = $('found').hidden = !(finding && !S.ownKeyboard);
+  $('found').textContent = found ? found[0] + '/' + found[1] : '';
+  put('typed', (typed ? '<span>' + esc(typed) + '</span><i></i>' : '<i></i><em>&nbsp;' + w(finding ? 'find' : tube ? 'searchTube' : 'search') + '</em>'));
+
+  var page = field || finding ? '' : PAGES[panel] ? PAGES[panel]() : home ? homePage() : '';
+  $('body').hidden = !page;
+  if (page) put('body', page);
+
+  var sheet = SHEETS[panel] && !field;
+  $('sheet').hidden = $('veil').hidden = !sheet;
+  if (sheet) {
+    var fresh = $('sheet').name !== panel;
+    $('veil').className = panel === 'again' ? 'clear' : '';
+    put('sheet', SHEETS[panel]());
+    $('sheet').classList.toggle('menu', panel === 'menu' || panel === 'rest');
+    if (fresh) { $('sheet').scrollTop = 0; $('sheet').style.transform = ''; $('sheet').name = panel; $('sheet').classList.add('opening'); }
+  } else {
+    $('sheet').name = '';
+    $('sheet').classList.remove('opening');
+  }
+  drawKeys(!!field || keysUp);
+}
+/* the pages of the settings, and which one each of them was opened from */
+var LEVELS = { settings: '', setCar: 'settings', setMore: 'settings', hidden: 'settings', check: 'settings' }, settingsAt = {}, choseFrom = 'settings', offeredAt = '';
+/** One step back within the settings. */
+function up() {
+  var to = panel === 'choose' ? fromMenu ? '' : choseFrom : LEVELS[panel];
+  if (panel === 'check') run('check', 'stop');
+  if (to) open(to);
+  return !!to;
+}
+function open(name) {
+  if (name === 'tabs') run('snap');
+  // a page of the settings is found again where it was left
+  if (LEVELS[panel] !== undefined && (name === 'choose' || LEVELS[name] !== undefined)) { settingsAt[panel] = $('body').scrollTop; if (name === 'choose') choseFrom = panel; }
+  var returning = LEVELS[name] !== undefined && (panel === 'choose' || LEVELS[panel] === name);
+  panel = name; clearArmed = false; removing = ''; draw();
+  $('body').scrollTop = returning && settingsAt[name] || 0;
+}
+var fromMenu = false;
+/* ---------- the car: the buttons beside the lists come with a touch of the page, and go ---------- */
+var navShown = true, navGone = 0;
+function wakeNav() {
+  clearTimeout(navGone);
+  var was = navShown;
+  navShown = true;
+  if (!was) draw();
+  navGone = setTimeout(function () {
+    if (panel) return wakeNav();
+    navShown = false; draw();
+  }, 3500);
+}
+
+/* ---------- the car: over the video ---------- */
+var stripOpen = false, stageUp = true, stageGone = 0, dragging = -1, heardAt = 0, tapped = { at: 0, x: 0 };
+function stageNow() {
+  var n = S.now || {}, at = n.at || 0;
+  if (n.playing) at += (Date.now() - heardAt) / 1000 * (n.rate || 1);
+  return Math.min(n.length || 0, at);
+}
+function drawStage() {
+  var n = S.now || {}, q = S.queue || [], got = {}, list = q.map(function (x) { return { i: x.i, t: x.t, q: 1 }; }).concat(S.related || []).filter(function (x) { return !got[x.i] && (got[x.i] = 1); });
+  var put1 = function (act, icon, name, arg, cls) { return '<button' + (cls ? ' class="' + cls + '"' : '') + ' aria-label="' + w(name) + '" data-do="' + act + '"' + (arg ? ' data-arg="' + arg + '"' : '') + '>' + svg(icon) + '</button>'; };
+  if (!$('stage').shown) $('stage').innerHTML = '<div class="hint"></div><div class="over"><div class="top"></div><div class="mid"></div><div class="low"><div class="strip"><div class="reels"></div><div class="turns"></div></div><div class="tools"></div><div class="seek"><span class="num now"></span><div class="track"><i></i><em></em></div><span class="num all"></span></div></div></div>';
+  $('stage').shown = 'x';
+  fill('.top', put1('back', 'backFill', 'toList') + '<b class="cut" dir="auto">' + esc(n.title || S.title || '') + '</b>' + put1('search', 'searchFill', 'searchShort') + put1('toggleMenu', 'menuFill', 'options'));
+  fill('.mid', put1('media', 'prevFill', 'prevVideo', 'prev') + put1('media', 'back10', 'lockBack', 'back10') + put1('media', n.playing ? 'pauseFill' : 'playFill', 'playPause', n.playing ? 'pause' : 'play', 'main') + put1('media', 'ahead10', 'ahead10', 'ahead10') + put1('media', 'nextFill', 'nextVideo', 'next'));
+  fill('.reels', list.map(function (x) { return '<button data-do="' + (x.q ? 'queuePlay' : 'choose1') + '" data-arg="' + esc(x.i) + '"><img src="https://i.ytimg.com/vi/' + esc(x.i) + '/mqdefault.jpg" alt=""><span class="cut" dir="auto">' + esc(x.t) + '</span>' + (x.q ? '<em>' + w('nextVideo') + '</em>' : '') + '</button>'; }).join(''));
+  fill('.turns', list.length > 4 ? put1('turn', 'left', 'stripLess', '-1', 'turn l') + put1('turn', 'right', 'stripMore', '1', 'turn r') : '');
+  // what could come next takes a third of the picture, so it is there when it is asked for, and goes with the buttons
+  if (!list.length) stripOpen = false;
+  // what is changed most while watching, one press away
+  var l = levelsNow(), a = S.again && S.again.mode !== 'off', tool = function (act, icon, text, name, arg, isOn) { return '<button class="tool' + (isOn ? ' on' : '') + '" aria-label="' + w(name) + '"' + (isOn === undefined ? '' : ' aria-pressed="' + !!isOn + '"') + ' data-do="' + act + '"' + (arg === '' ? '' : ' data-arg="' + arg + '"') + '>' + svg(icon) + '<span dir="auto">' + text + '</span></button>'; };
+  fill('.tools', (l ? tool('panel', 'hd', LINES[l.now] || w('qOne'), 'qOne', 'quality') : '') + (S.again ? tool('again', 'repeat', w('repeat'), 'repeat', a ? 'off' : 'all', a) : '')
+    + (S.model === 'ready' ? tool('voiceOnly', 'voices', w('toolVoices'), 'voiceOnly', !S.voiceOnly, !!S.voiceOnly) : '') + '<i></i>'
+    + (list.length ? tool('strip', stripOpen ? 'downFill' : 'nextList', w(stripOpen ? 'stripHide' : 'stripShow'), stripOpen ? 'stripHide' : 'stripShow', '') : ''));
+  $('stage').querySelector('.strip').hidden = !stripOpen;
+  $('stage').querySelector('.over').classList.toggle('more', stripOpen);
+  $('stage').classList.toggle('up', stageUp || !n.playing);
+  moveStage();
+}
+function fill(where, html) { var el = $('stage').querySelector(where); if (el.shown !== html) { el.shown = html; el.innerHTML = html; } }
+function moveStage() {
+  if ($('stage').hidden || !$('stage').shown) return;
+  var all = S.now && S.now.length || 0, at = dragging >= 0 ? dragging : stageNow(), part = all ? at / all * 100 : 0, q = function (x) { return $('stage').querySelector(x); }, r = q('.reels');
+  q('.seek').style.visibility = all ? '' : 'hidden';
+  q('.now').textContent = clock(at); q('.all').textContent = clock(all);
+  q('.track i').style.width = q('.track em').style.left = part + '%';
+  if (q('.turn.l')) q('.turn.l').style.visibility = r.scrollLeft > 8 ? '' : 'hidden';
+  if (q('.turn.r')) q('.turn.r').style.visibility = r.scrollLeft < r.scrollWidth - r.clientWidth - 8 ? '' : 'hidden';
+}
+setInterval(function () { if (stageUp) moveStage(); }, 500);
+function wakeStage() {
+  stageUp = true;
+  $('stage').classList.add('up');
+  moveStage();
+  clearTimeout(stageGone);
+  stageGone = setTimeout(function () { if (dragging >= 0) return wakeStage(); stageUp = false; if (S.now && S.now.playing) stripOpen = false; if (!$('stage').hidden) drawStage(); }, stripOpen ? 7000 : 3500);
+}
+(function () {
+  var el = $('stage'), onTrack = function (x) { var r = el.querySelector('.track').getBoundingClientRect(); return Math.max(0, Math.min(1, (x - r.left) / r.width)) * S.now.length; };
+  // whatever is touched, the buttons stay a while longer
+  el.addEventListener('pointerdown', function (e) {
+    if (!el.classList.contains('up')) return;
+    wakeStage();
+    if (!e.target.closest('.track') || !S.now) return;
+    dragging = onTrack(e.clientX);
+    el.setPointerCapture(e.pointerId);
+    moveStage();
+  });
+  el.addEventListener('pointermove', function (e) { if (dragging >= 0) { dragging = onTrack(e.clientX); wakeStage(); } });
+  ['pointerup', 'pointercancel'].forEach(function (t) { el.addEventListener(t, function () {
+    if (dragging < 0) return;
+    if (t === 'pointerup') { run('seekTo', dragging.toFixed(1)); S.now.at = dragging; heardAt = Date.now(); }
+    dragging = -1;
+    tapped.at = Date.now();
+    moveStage();
+  }); });
+  el.addEventListener('scroll', function () { wakeStage(); }, true);
+  el.addEventListener('click', function (e) {
+    if (e.target.closest('button,.low')) return;
+    var side = e.clientX < innerWidth * .33 ? -1 : e.clientX > innerWidth * .67 ? 1 : 0, twice = Date.now() - tapped.at < 350 && side && side === tapped.x;
+    if (twice) {
+      var hint = el.querySelector('.hint');
+      run('media', side < 0 ? 'back10' : 'ahead10');
+      hint.textContent = side < 0 ? '−10' : '+10';
+      hint.style.left = side < 0 ? '18%' : '82%';
+      hint.classList.add('on');
+      setTimeout(function () { hint.classList.remove('on'); }, 600);
+      wakeStage();
+    } else if (el.classList.contains('up') && S.now && S.now.playing) {
+      clearTimeout(stageGone); stageUp = false; el.classList.remove('up');
+    } else wakeStage();
+    tapped = { at: Date.now(), x: side };
+  });
+})();
+function choose(what) { choosing = what; fromMenu = panel === 'menu' || panel === 'plain' || panel === 'model' || panel === 'quality'; if (what === 'car') paired = JSON.parse(App.paired()); open('choose'); }
+
+/* ---------- the bar ---------- */
+function b(act, inner, name, more) { return '<button data-do="' + act + '" aria-label="' + w(name) + '"' + (more || '') + '>' + inner + '</button>'; }
+function spot(icon, name) { return '<span class="spot">' + svg(icon + (panel === name ? 'Fill' : '')) + '</span>'; }
+function on(name) { return panel === name ? ' class="on"' : ''; }
+function count() { return '<span class="spot"><span class="count num">' + S.tabs.length + '</span></span>'; }
+function blocked() { return S.siteOn && S.blocked ? (S.blocked > 99 ? '+99' : S.blocked) : ''; }
+function dock() {
+  var pill = S.url
+    ? '<div id="pill">' + b('toggleShield', svg(S.siteOn ? 'shield' : 'unshield') + '<span class="num">' + blocked() + '</span>', 'shieldsOn', S.siteOn ? '' : ' class="off"')
+      + '<button class="title" data-do="search">' + (S.secret ? svg('mask') : '') + '<span class="cut">' + esc(hostOf(S.url)) + '</span></button>'
+      + (S.progress < 100 ? b('stop', svg('stop'), 'stop') : S.video ? b('pip', svg('pip'), 'pip') : b('reload', svg('reload'), 'reload')) + '</div>'
+    : '<button id="pill" class="ask" data-do="search">' + svg(S.secret ? 'mask' : 'search') + '<span class="cut">' + w('search') + '</span></button>';
+  return b('back', spot('back'), 'back', ' class="flip"' + (S.canBack || panel ? '' : ' disabled')) + pill + b('toggleTabs', count(), 'tabs', on('tabs')) + b('toggleMenu', spot('menu'), 'menu', on('menu'));
+}
+function rail() {
+  return b('back', spot('back'), 'back', ' class="flip"' + (S.canBack || panel ? '' : ' disabled')) + b('home', '<span class="spot">' + svg(S.url || panel ? 'home' : 'homeFill') + '</span>', 'homeShort', S.url || panel ? '' : ' class="on"')
+    + b('search', spot('search'), 'findShort') + b('toggleTabs', count(), 'tabs', on('tabs'))
+    + b('toggleShield', '<span class="spot' + (S.siteOn ? '' : ' off') + '">' + svg(S.siteOn ? panel === 'shield' ? 'shieldFill' : 'shield' : 'unshield') + (blocked() ? '<small class="num">' + blocked() + '</small>' : '') + '</span>', 'shieldsOn', S.url ? on('shield') : ' disabled')
+    + b('toggleMenu', spot('menu'), 'menu', on('menu'));
+}
+/** YouTube's own places. In the car there is no way back but ours, and searching is easier with our keyboard. */
+function places() {
+  var at = pathOf(S.url), place = function (icon, name, path, here) {
+    here = here && !panel;
+    return '<button data-do="place" data-arg="' + path + '"' + (here ? ' class="on" aria-current="page"' : '') + '>' + svg(icon + (here ? 'Fill' : '')) + '<span>' + w(name) + '</span></button>';
+  };
+  var home = place('home', 'homeShort', '/', at === '/'), subs = place('subs', 'subs', '/feed/subscriptions', /^\/feed\/subscriptions/.test(at)), me = place('me', 'me', '/feed/library', /^\/(feed\/(library|you|history|playlists)|playlist)/.test(at));
+  var options = '<button data-do="toggleMenu"' + (panel && panel !== 'voice' ? ' class="on"' : '') + '>' + svg(panel && panel !== 'voice' ? 'dotsFill' : 'dots') + '<span>' + w('options') + '</span></button>';
+  var search = '<button data-do="search">' + svg('search') + '<span>' + w('searchShort') + '</span></button>';
+  if (!S.rail) return home + (S.noShorts ? '<button data-do="voice"' + (panel === 'voice' ? ' class="on"' : '') + '>' + svg(panel === 'voice' ? 'micFill' : 'mic') + '<span>' + w('voiceShort') + '</span></button>' : place('bolt', 'shorts', '/shorts', /^\/shorts/.test(at))) + subs + me + options;
+  // the car: everything is behind one button, which leads back out as well
+  return panel ? '<button data-do="back" aria-label="' + w(panel === 'menu' ? 'done' : 'back') + '">' + (panel === 'menu' ? svg('stop') : svg('back', 'flip')) + '</button>' : '<button data-do="toggleMenu" aria-label="' + w('options') + '">' + svg('menu') + '</button>';
+}
+/** The car's menu: where to go, and the few things that are wanted on the way. The rest is in the settings. */
+function carMenu() {
+  var at = pathOf(S.url), to = function (icon, name, path, on) { return '<button data-do="place" data-arg="' + path + '"' + (on ? ' class="on"' : '') + '>' + svg(on ? icon + 'Fill' : icon) + '<span>' + w(name) + '</span></button>'; };
+  var rows = S.again ? [voicesRow(true), qualityRow(), (S.queue || []).length && levelsNow() ? '' : row('panel', 'repeat', w('repeat'), { arg: 'again', value: againText(), go: true })]
+    : [!S.offer && S.last ? row('goOn', 'play', w('goOnLast'), { note: S.last.title }).replace('<small>', '<small class="cut" dir="auto">') : '', row('voice', 'mic', w('voice'))];
+  return '<div class="quick">' + (S.canBack ? '<button data-do="goBack"><span class="flip" style="display:contents">' + svg('back', 'flip') + '</span><span>' + w('back') + '</span></button>' : '')
+    + to('home', 'homeShort', '/', at === '/') + '<button data-do="search">' + svg('search') + '<span>' + w('searchShort') + '</span></button>'
+    + to('subs', 'subsShort', '/feed/subscriptions', /^\/feed\/subscriptions/.test(at)) + to('history', 'historyShort', '/feed/history', /^\/feed\/history/.test(at)) + '</div>'
+    + group(rows.join('') + queueRow() + '<div class="ends">' + row('panel', 'gear', w('settings'), { arg: 'settings' }) + row('exit', 'power', w('exit')) + '</div>');
+}
+/** Another site, opened from YouTube: whose it is stays in view, and the way back is one press. */
+function visiting() {
+  if (S.rail) return b('back', spot('back'), 'back', ' class="flip"') + b('leaveSite', spot('stop'), 'leaveSite') + b('toggleShield', '<span class="spot' + (S.siteOn ? '' : ' off') + '">' + svg(S.siteOn ? 'shield' : 'unshield') + '</span>', 'shieldsOn', on('shield')) + b('toggleMenu', spot('menu'), 'menu', on('menu'));
+  return b('leaveSite', spot('stop'), 'leaveSite') + dock().replace(/^<button.*?<\/button>/, '').replace(/<button data-do="toggleTabs".*?<\/button>/, '');
+}
+function stepsBar() {
+  return b('leave', spot('stop'), 'done') + '<button disabled style="opacity:1"><span class="num">' + found[0] + '/' + found[1] + '</span></button>' + b('findPrev', spot('up'), 'prev') + b('findNext', spot('down'), 'next');
+}
+
+/* ---------- sites and what was open in them ---------- */
+var icons = {}, iconsAt = 0, wanted = {};
+function iconOf(host) {
+  if (iconsAt !== S.icons) { icons = {}; iconsAt = S.icons; }
+  if (!(host in icons)) icons[host] = App.icon(host);
+  return icons[host];
+}
+/** The width is written at the start of every PNG. */
+function widthOf(png) { var head = atob(png.substr(22, 32)); return (head.charCodeAt(18) << 8) + head.charCodeAt(19); }
+function siteIcon(url, title, small) {
+  var host = hostOf(url), icon = iconOf(host), size = small ? ' sm' : '';
+  if (icon) return '<span class="icon' + size + (widthOf(icon) >= 96 ? ' whole' : ' plate') + '"><img src="' + icon + '" alt=""></span>';
+  return '<span class="icon' + size + '">' + esc((title || host || '?').charAt(0).toUpperCase()) + '</span>';
+}
+/** Favourites that were never opened have no icon yet. Asked for once in a run. */
+function wantIcons() {
+  var list = tiles.filter(function (t) { var h = hostOf(t.u); return !wanted[h] && !iconOf(h) && (wanted[h] = 1); }).map(function (t) { return t.u; });
+  if (list.length) run('icons', JSON.stringify(list));
+}
+/** The picture YouTube itself shows for a video, by its number. */
+function pictureOf(url) {
+  var m = /^https?:\/\/(?:www\.|m\.|music\.)?youtu(?:be\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/)|\.be\/)([\w-]{11})/.exec(url);
+  return m ? 'https://i.ytimg.com/vi/' + m[1] + '/mqdefault.jpg' : '';
+}
+function film(x) {
+  var picture = pictureOf(x.u);
+  return '<button class="film" data-do="visit" data-arg="' + esc(x.u) + '"><span class="frame">' + siteIcon(x.u, hostOf(x.u)) + (picture ? '<img src="' + esc(picture) + '" alt="" loading="lazy">' : '')
+    + '</span><b class="two" dir="auto">' + esc(x.t) + '</b><small class="cut">' + esc(hostOf(x.u)) + '</small></button>';
+}
+function homePage() {
+  if (S.secret) return '<div class="home"><div class="quiet">' + svg('mask') + '<h1>' + w('newPrivate') + '</h1><p class="note">' + w('privateNote') + '</p></div></div>';
+  wantIcons();
+  var recent = [], seen = {};
+  read('history', []).forEach(function (x) {
+    // the front pages are in the favourites already; what is worth going back to is what was open inside
+    if (recent.length < 9 && x.t && !/^https?:\/\/[^\/]+\/?$/.test(x.u) && !seen[x.t]) { seen[x.t] = 1; recent.push(x); }
+  });
+  return '<div class="home">'
+    + (S.rail ? '' : '<div class="brand">' + svg('logo') + '<span>' + w('name') + '</span>' + (S.total ? '<small aria-label="' + w('tally').replace('%', S.total) + '">' + svg('shield') + '<bdi class="num">' + S.total.toLocaleString('en') + '</bdi></small>' : '') + '</div>')
+    + (recent.length ? '<section><div class="head"><h2>' + w('again') + '</h2><button data-do="panel" data-arg="history">' + w('history') + '</button></div><div class="reel">' + recent.map(film).join('') + '</div></section>' : '')
+    + '<section class="favs"><div class="head"><h2>' + w('favourites') + '</h2>' + (tiles.length ? '<button data-do="edit">' + w(editing ? 'done' : 'edit') + '</button>' : '') + '</div>'
+    + (tiles.length ? '<div class="sites">' + tiles.map(function (t, i) {
+      return '<button class="site" data-do="' + (editing ? 'untile' : 'tile') + '" data-arg="' + i + '">' + siteIcon(t.u, t.t) + '<span class="cut" dir="auto">' + esc(t.t || hostOf(t.u)) + '</span>' + (editing ? '<em aria-label="' + w('remove') + '">' + svg('stop') + '</em>' : '') + '</button>';
+    }).join('') + '</div>' : '<p class="note" style="padding:0 20px">' + w('noFavourites') + '</p>') + '</section></div>';
+}
+
+/* ---------- the parts lists are made of ---------- */
+function group(inner, title, more) { return (title ? '<h3>' + w(title) + '</h3>' : '') + '<div class="group' + (more || '') + '">' + inner + '</div>'; }
+function siteRow(x, act, end) {
+  return '<button class="row" data-do="' + (act || 'visit') + '" data-arg="' + esc(x.u) + '">' + siteIcon(x.u, hostOf(x.u), true) + '<span class="t"><span class="cut" dir="auto">' + esc(x.t || hostOf(x.u)) + '</span><small class="cut">' + esc(hostOf(x.u)) + '</small></span>' + (end || '') + '</button>';
+}
+function videoRow(x) {
+  return '<button class="row" data-do="visit" data-arg="' + esc(x.u) + '"><span class="frame still"><img src="' + esc(pictureOf(x.u)) + '" alt=""></span><span class="t two" dir="auto">' + esc(x.t || hostOf(x.u)) + '</span></button>';
+}
+/** o: arg, note, value (what is chosen now), go (leads somewhere), bad, more */
+function row(act, icon, title, o) {
+  o = o || {};
+  return '<button class="row' + (o.bad ? ' bad' : '') + (icon ? '' : ' bare') + '" data-do="' + act + '"' + (o.arg === undefined ? '' : ' data-arg="' + esc(o.arg) + '"') + (o.more || '') + '>' + (icon ? svg(icon) : '')
+    + '<span class="t">' + esc(title) + (o.note ? '<small>' + esc(o.note) + '</small>' : '') + '</span>' + (o.value ? '<span class="v cut">' + esc(o.value) + '</span>' : '') + (o.go ? svg('right', 'go flip') : '') + '</button>';
+}
+function toggle(act, icon, isOn, title, note) {
+  return '<button class="row' + (isOn ? ' lit' : '') + (icon ? '' : ' bare') + '" role="switch" aria-checked="' + !!isOn + '" data-do="' + act + '" data-arg="' + !isOn + '">' + (icon ? svg(icon) : '') + '<span class="t">' + w(title) + (note ? '<small>' + w(note) + '</small>' : '') + '</span><span class="switch"></span></button>';
+}
+function radio(act, value, isOn, title, note) {
+  return row(act, '', title, { arg: value, note: note, more: ' role="radio" aria-checked="' + isOn + '"' }).replace(/<\/button>$/, (isOn ? svg('check') : '') + '</button>');
+}
+
+/* ---------- full pages ---------- */
+function searchPage() {
+  var q = typed.trim().toLowerCase(), seen = {}, list = [], tube = S.app === 'youtube';
+  (q ? tiles.concat(read('history', [])) : read('history', []).concat(tiles)).forEach(function (x) {
+    if (tube && !pictureOf(x.u)) return;
+    if (list.length > 6 || seen[x.u] || q && (x.t + ' ' + x.u).toLowerCase().indexOf(q) < 0) return;
+    seen[x.u] = 1; list.push(x);
+  });
+  return '<div id="suggest">' + (tube ? '' : '<div class="chips">' + Object.keys(ENGINES).map(function (k) {
+    return '<button class="' + (k === target ? 'on' : '') + '" data-do="target" data-arg="' + k + '">' + ENGINES[k][0] + '</button>';
+  }).join('') + '</div>') + '<div class="plain">' + list.map(tube ? videoRow : function (x) { return siteRow(x); }).join('') + '</div></div>';
+}
+function historyPage() {
+  var list = read('history', []).slice(0, 120), days = {}, today = new Date().setHours(0, 0, 0, 0);
+  list.forEach(function (x) {
+    var d = !x.d ? 'earlier' : x.d >= today ? 'today' : x.d >= today - 864e5 ? 'yesterday' : 'earlier';
+    days[d] = (days[d] || '') + '<div class="row">' + siteRow(x).replace('class="row"', 'class="t hit"') + '<button class="x" aria-label="' + w('remove') + '" data-do="unvisit" data-arg="' + esc(x.u) + '">' + svg('stop') + '</button></div>';
+  });
+  return '<div class="page"><header><h1>' + w('history') + '</h1></header>' + (list.length ? '' : '<p class="note">' + w('noHistory') + '</p>')
+    + ['today', 'yesterday', 'earlier'].map(function (d) { return days[d] ? group(days[d], d) : ''; }).join('') + '</div>';
+}
+var shots = {};
+function shotOf(t) {
+  if (!t.shot) return '';
+  var key = t.id + ':' + t.shot;
+  if (!shots[key]) { Object.keys(shots).forEach(function (k) { if (k.indexOf(t.id + ':') === 0) delete shots[k]; }); shots[key] = App.shot(String(t.id)); }
+  return shots[key];
+}
+function tabsPage() {
+  var acts = '<button class="act main" data-do="new">' + svg('plus') + w('newTab') + '</button><button class="act" data-do="private">' + svg('mask') + w('newPrivate') + '</button>';
+  return '<div class="page wide tall"><header><h1>' + w('tabs') + '</h1>' + (S.rail ? '<div class="pair">' + acts + '</div>' : '') + '</header><div class="tabs">' + S.tabs.map(function (t) {
+    var shot = shotOf(t), name = t.title || hostOf(t.url) || w('blank');
+    return '<div class="tab' + (t.on ? ' on' : '') + '"><button class="go" data-do="select" data-arg="' + t.id + '"><span class="shot"' + (shot ? ' style="background-image:url(' + shot + ')">' : '>' + (t.url ? siteIcon(t.url, hostOf(t.url)) : svg('home')))
+      + '</span><span class="name">' + (t.playing ? svg('sound') : t.secret ? svg('mask') : '') + '<span class="cut" dir="auto" style="flex:1">' + esc(name) + '</span></span></button><button class="x" aria-label="' + w('remove') + '" data-do="close" data-arg="' + t.id + '">' + svg('stop') + '</button></div>';
+  }).join('') + '</div>' + (S.rail ? '' : '<div class="foot pair">' + acts + '</div>') + '</div>';
+}
+
+/* ---------- settings: what is chosen now is on the first page, the choices are on their own ---------- */
+var CHOICES = {
+  app: ['app', 'tube', function () { return [['youtube', w('tubeMode'), w('tubeNote')], ['browser', w('fullMode'), w('fullNote')]]; }],
+  theme: ['theme', 'moon', function () { return [['auto', w('auto'), w('autoTheme')], ['light', w('light')], ['dark', w('night')]]; }],
+  engine: ['engine', 'search', function () { return ['google', 'brave', 'duck'].map(function (k) { return [k, ENGINES[k][0]]; }); }],
+  fill: ['fill', 'expand', function () { return [['cover', w('cover'), w('coverNote')], ['contain', w('contain'), w('containNote')], ['fill', w('stretch'), w('stretchNote')]]; }],
+  sleep: ['sleep', 'timer', function () { return [['0', w('sleepOff')]].concat([15, 30, 45, 60, 90].map(function (m) { return [m, w('minutes').replace('%', m), S.sleepAt && now('sleep') === String(m) ? sleepText() : '']; }), [['end', w('sleepEnd')]]); }, 'sleepNote'],
+  qCar: ['qCar', 'hd', qualities, 'qNote'], qWifi: ['qWifi', 'wifi', qualities, 'qNote'], qData: ['qData', 'cell', qualities, 'qNote'],
+  lockButton: ['lockButton', 'lock', function () { return [['back10', w('lockBack')], ['prev', w('lockPrev')]]; }, 'lockNote'],
+  plain: ['plainAll', 'search', function () { return [['off', w('plainOff')], ['beat', w('noBeat')], ['music', w('noMusic')]]; }, 'plainAllNote'],
+  captions: ['captions', 'captions', function () { return [['off', w('never')], ['made', w('capMade'), w('capMadeNote')], ['any', w('capAny'), w('capAnyNote')]]; }, 'capNote'],
+  car: ['carDevice', 'blue', function () { return paired.map(function (d) { return [d.a + '=' + d.n, d.n]; }); }, 'carPickNote'],
+  zoom: ['zoom', 'text', function () { return [[85, '85%'], [100, '100%'], [120, '120%'], [140, '140%']]; }],
+  keyboard: ['keyboard', 'keys', function () { return [['auto', w('inCar')], ['on', w('always')], ['off', w('never')]]; }]
+};
+var LINES = { tiny: '144p', small: '240p', medium: '360p', large: '480p', hd720: '720p', hd1080: '1080p', hd1440: '1440p', hd2160: '2160p', highres: '4320p' };
+function qualities() { return [['auto', w('auto'), w('qAuto')], ['hd2160', '2160p'], ['hd1440', '1440p'], ['hd1080', '1080p'], ['hd720', '720p'], ['large', '480p'], ['medium', '360p'], ['small', '240p'], ['tiny', '144p']]; }
+function sleepText() { return S.sleep === 'end' ? w('sleepEnd') : S.sleepAt ? w('left').replace('%', Math.max(1, Math.ceil((S.sleepAt - Date.now()) / 60000))) : w('sleepOff'); }
+function sleepRow() { return row('choose', 'timer', w('sleep'), { arg: 'sleep', value: sleepText(), go: true }); }
+var paired = [];
+function now(what) { return String(what === 'engine' ? engine : what === 'car' ? S.carAddress + '=' + S.carName : S[what]); }
+function choice(what) {
+  var c = CHOICES[what], current = c[2]().filter(function (o) { return String(o[0]) === now(what); })[0];
+  return row('choose', c[1], w(c[0]), { arg: what, value: current ? current[1] : '', go: true });
+}
+function startName() {
+  if (S.start === 'last') return w('lastPage');
+  if (S.start === 'home') return w('homeShort');
+  var t = tiles.filter(function (x) { return x.u === S.start; })[0];
+  return t && t.t || hostOf(S.start);
+}
+function choosePage() {
+  var title = choosing === 'start' ? 'start' : CHOICES[choosing][0], h = '<div class="page"><header>' + b('back', svg('back'), 'back', ' class="hop flip"') + '<h1>' + w(title) + '</h1></header>';
+  if (choosing === 'car' && !paired.length) return h + '<p class="note" style="margin:0 4px">' + w('carNone') + '</p></div>';
+  if (choosing !== 'start') return h + group(CHOICES[choosing][2]().map(function (o) { return radio(choosing, o[0], String(o[0]) === now(choosing), o[1], o[2]); }).join('')) + (CHOICES[choosing][3] ? '<p class="note" style="margin:10px 16px 0">' + w(CHOICES[choosing][3]) + '</p>' : '') + '</div>';
+  var seen = {}, sites = tiles.concat(S.url && !S.secret ? [{ t: S.title, u: S.url }] : [], /^http/.test(S.start) ? [{ t: '', u: S.start }] : []).filter(function (x) { return !seen[x.u] && (seen[x.u] = 1); });
+  return h + group(radio('start', 'last', S.start === 'last', w('lastPage'), w('lastNote')) + radio('start', 'home', S.start === 'home', w('homeShort')))
+    + group(sites.map(function (x) {
+      var chosen = x.u === S.start;
+      return siteRow(x, 'start', chosen ? svg('check') : '').replace('<button ', '<button role="radio" aria-checked="' + chosen + '" ');
+    }).join(''), 'aSite') + '<p class="note" style="margin:10px 16px 0">' + w('startNote') + '</p></div>';
+}
+/* ---------- the settings of YouTube's app: what is changed now and then first, and the rest behind it ---------- */
+function level(title, inner) { return '<div class="page"><header>' + (panel === 'settings' ? '' : b('back', svg('back'), 'back', ' class="hop flip"')) + '<h1>' + w(title) + '</h1></header>' + inner + '</div>'; }
+function to(name, icon, title, note, value) { return row('panel', icon, w(title), { arg: name, note: note ? w(note) : '', value: value || '', go: true }); }
+function crashRows() { return App.crash() ? row('copyCrash', 'bug', w('copyCrash'), { note: w('crash') }) + row('dropCrash', 'trash', w('dropCrash')) : ''; }
+function version() { return '<p class="note" style="margin:24px 16px 0">' + w('name') + ' <bdi>' + esc(S.version || '') + '</bdi><br>' + w('aboutNote') + '</p>'; }
+function tubeSettings() {
+  return level('settings', (App.crash() ? group(crashRows()) : '')
+    + group(choice('theme') + (S.car ? choice('qCar') : choice('qWifi') + choice('qData')) + choice('captions') + (S.car ? '' : toggle('floating', 'pip', S.floating, 'floating', 'floatingNote')) + toggle('sponsor', 'skip', S.sponsor, 'sponsor', 'sponsorNote') + voicesRow())
+    + group(toggle('noShorts', 'bolt', S.noShorts, 'noShorts', 'noShortsNote') + toggle('hideSeen', 'unseen', S.hideSeen, 'hideSeen', 'hideSeenNote') + to('hidden', 'ban', 'hidden', '', (S.hidden || []).length), 'front')
+    + group((S.car ? toggle('carFront', 'home', S.carFront, 'carFront', 'carFrontNote') : to('setCar', 'car', 'inCar') + to('check', 'pulse', 'check', 'checkNote')) + to('setMore', 'gear', 'advanced'))
+    + version());
+}
+function carSettings() {
+  return level('inCar', group(choice('qCar') + toggle('carFront', 'home', S.carFront, 'carFront', 'carFrontNote') + toggle('carMedia', 'wheel', S.carMedia, 'carMedia', 'carMediaNote'))
+    + group(toggle('carSound', 'car', S.carSound, 'carSound', 'carSoundNote') + (S.carSound ? row('choose', 'blue', w('carDevice'), { arg: 'car', value: S.carName || w('carPick'), go: true }) : '')));
+}
+function moreSettings() {
+  return level('advanced', group(choice('fill') + choice('plain') + (S.car ? '' : toggle('thrift', 'ear', S.thrift, 'thrift', 'thriftNote') + toggle('slides', 'sun', S.slides, 'slides', 'slidesNote') + choice('lockButton') + row('phoneSound', 'wave', w('phoneSound'), { note: w('phoneSoundNote') }))
+      + (S.model === 'ready' ? removeRow() : ''), 'video')
+    + group((S.car ? '' : toggle('phoneFront', 'home', S.phoneFront, 'phoneFront', 'phoneFrontNote')) + toggle('noPreviews', 'still', S.noPreviews, 'noPreviews', 'noPreviewsNote'), 'checkLists')
+    + group(choice('zoom') + choice('keyboard'), 'pages')
+    + group(toggle('shields', 'shield', S.shields, 'shields')
+      + row('update', 'reload', w(updating ? 'updating' : 'update'), { note: S.listsAt ? w('updatedAt') + new Date(S.listsAt).toLocaleDateString(arabic ? 'ar-u-nu-latn-ca-gregory' : 'en', { day: 'numeric', month: 'long', year: 'numeric' }) : w('builtIn') })
+      + (S.forget ? toggle('forget', 'mask', S.forget, 'forget', 'forgetNote') : '') + row('clear', 'trash', w('clear'), { bad: true, note: w(clearArmed ? 'clearSure' : 'clearNote') }), 'privacy')
+    + group(choice('app') + row('copyDiary', 'copy', w('copyDiary'), { note: w('diaryNote') }), 'more'));
+}
+/* ---------- the app tries itself ---------- */
+var checked = null, CHECKS = {
+  net: ['الاتصال بالإنترنت', 'Internet connection'], web: ['محرك الصفحات', 'Page engine'], notes: ['الإشعارات مسموحة', 'Notifications allowed'], float: ['النافذة المنبثقة مسموحة', 'Floating window allowed'], memory: ['الذاكرة', 'Memory'],
+  open: ['الرئيسية تفتح', 'The front page opens'], read: ['قراءة الفيديوهات', 'Videos are read'], names: ['أسماء القنوات', 'Names of channels'], chips: ['فلاتر الرئيسية', 'Filters of the front page'], ads: ['بدون إعلانات', 'No ads'], frame: ['شريط يوتيوب مخفي', "YouTube's own bar is hidden"], search: ['البحث', 'Search'],
+  subs: ['الاشتراكات', 'Subscriptions'], faster: ['تجربة فتح أسرع', 'A quicker way to open'],
+  play: ['الفيديو يشتغل', 'The video plays'], title: ['العنوان والقناة', 'Title and channel'], quality: ['التحكم بالجودة', 'Quality'], share: ['زر المشاركة', 'Share button'], next: ['الفيديو التالي', 'Next video'], seek: ['التقديم والتأخير', 'Moving in the video'], pause: ['الإيقاف', 'Pause'] };
+function checkPage() {
+  var c = checked || { on: false, rows: [] }, bad = c.rows.filter(function (x) { return x.ok === 0; }).length, h = '';
+  ['phone', 'lists', 'video'].forEach(function (g) {
+    var mine = c.rows.filter(function (x) { return x.g === g; });
+    if (mine.length) h += group(mine.map(function (x) {
+      return '<div class="row tried ' + (x.ok === 1 ? 'yes' : x.ok === 0 ? 'no' : 'none') + '">' + svg(x.ok === 1 ? 'check' : x.ok === 0 ? 'stop' : 'dots') + '<span class="t">' + (CHECKS[x.k] || [x.k, x.k])[arabic ? 0 : 1] + '</span><span class="v num" dir="ltr">' + esc(x.d || '') + '</span></div>';
+    }).join(''), { phone: 'checkPhone', lists: 'checkLists', video: 'video' }[g]);
+  });
+  var head = c.on ? '<p class="verdict"><span class="spin"></span>' + w('checking') + '</p>' : c.rows.length ? '<p class="verdict">' + (bad ? w('checkBad').replace('%', bad) : w('checkGood')) + '</p>' : '<p class="note" style="margin:0 4px 14px">' + w('checkIntro') + '</p>';
+  return level('check', head + h + (c.on ? '' : '<div class="pair" style="margin-top:18px"><button class="act main" data-do="tryAll">' + w(c.rows.length ? 'checkAgain' : 'checkNow') + '</button>' + (c.rows.length ? '<button class="act" data-do="copyCheck">' + w('checkCopy') + '</button>' : '') + '</div>'));
+}
+function settingsPage() {
+  if (S.app === 'youtube') return tubeSettings();
+  var crash = App.crash(), tube = false;
+  return '<div class="page"><header><h1>' + w('settings') + '</h1></header>'
+    + group(choice('app') + (tube ? '' : row('choose', 'home', w('start'), { arg: 'start', value: startName(), go: true }) + choice('engine')) + choice('theme'))
+    + group(choice('fill') + (S.car ? '' : toggle('floating', 'pip', S.floating, 'floating', 'floatingNote')) + choice('qWifi') + choice('qData') + toggle('thrift', 'ear', S.thrift, 'thrift', 'thriftNote') + (S.car ? '' : toggle('slides', 'sun', S.slides, 'slides', 'slidesNote'))
+      + toggle('sponsor', 'skip', S.sponsor, 'sponsor', 'sponsorNote') + (tube ? choice('captions') + voicesRow() + (S.model === 'ready' ? removeRow() : '') + choice('plain') + (S.car ? '' : choice('lockButton') + row('phoneSound', 'wave', w('phoneSound'), { note: w('phoneSoundNote') })) : ''), 'video')
+    + (tube ? group(toggle('noShorts', 'bolt', S.noShorts, 'noShorts', 'noShortsNote') + toggle('hideSeen', 'unseen', S.hideSeen, 'hideSeen', 'hideSeenNote')
+      + row('panel', 'ban', w('hidden'), { arg: 'hidden', value: (S.hidden || []).length || '', go: true }) + toggle('noPreviews', 'still', S.noPreviews, 'noPreviews', 'noPreviewsNote'), 'front') : '')
+    + (tube ? group(choice('qCar') + toggle('carFront', 'home', S.carFront, 'carFront', 'carFrontNote') + (S.car ? '' : toggle('carMedia', 'wheel', S.carMedia, 'carMedia', 'carMediaNote')) + (S.car ? '' : toggle('carSound', 'car', S.carSound, 'carSound', 'carSoundNote') + (S.carSound ? row('choose', 'blue', w('carDevice'), { arg: 'car', value: S.carName || w('carPick'), go: true }) : '')), 'inCar') : '')
+    + group(choice('zoom') + (tube ? '' : toggle('dark', 'moonPage', S.dark, 'darkSites')) + choice('keyboard'), 'pages')
+    + group(toggle('shields', 'shield', S.shields, 'shields')
+      + row('update', 'reload', w(updating ? 'updating' : 'update'), { note: S.listsAt ? w('updatedAt') + new Date(S.listsAt).toLocaleDateString(arabic ? 'ar-u-nu-latn-ca-gregory' : 'en', { day: 'numeric', month: 'long', year: 'numeric' }) : w('builtIn') })
+      + (tube && !S.forget ? '' : toggle('forget', 'mask', S.forget, 'forget', 'forgetNote')) + row('clear', 'trash', w('clear'), { bad: true, note: w(clearArmed ? 'clearSure' : 'clearNote') }), 'privacy')
+    + group((S.car || tube ? '' : row('defaultBrowser', 'globe', w('makeDefault'))) + row('copyDiary', 'copy', w('copyDiary'), { note: w('diaryNote') })
+      + (crash ? row('copyCrash', 'bug', w('copyCrash'), { note: w('crash') }) + row('dropCrash', 'trash', w('dropCrash')) : ''), 'more')
+    + '<p class="note" style="margin:24px 16px 0">' + w('name') + ' <bdi>' + esc(S.version || '') + '</bdi><br>' + w('aboutNote') + '</p></div>';
+}
+function hiddenPage() {
+  return '<div class="page"><header>' + b('back', svg('back'), 'back', ' class="hop flip"') + '<h1>' + w('hidden') + '</h1></header>'
+    + (S.ownKeyboard ? '' : '<div class="adder"><input id="word" dir="auto" enterkeyhint="done" autocomplete="off" placeholder="' + w('addWord') + '" aria-label="' + w('addWord') + '"><button class="act main" data-do="addWord">' + w('add') + '</button></div>')
+    + ((S.hidden || []).length ? group(S.hidden.map(function (x, i) {
+      return '<div class="row">' + svg(x.k === 'channel' ? 'me' : 'text') + '<span class="t"><span class="cut" dir="auto">' + esc(x.n) + '</span><small>' + w(x.k === 'channel' ? 'aChannel' : 'aWord') + '</small></span><button class="x" aria-label="' + w('remove') + '" data-do="unhide" data-arg="' + i + '">' + svg('stop') + '</button></div>';
+    }).join('')) : '<p class="note" style="margin:0 4px">' + w('noHidden') + '</p>') + '<p class="note" style="margin:14px 4px 0">' + w('hiddenNote') + '</p></div>';
+}
+function queuePage() {
+  var q = S.queue || [];
+  return '<div class="page"><header><h1>' + w('queue') + '</h1></header>' + (q.length ? group(q.map(function (x, i) {
+    return '<div class="row queued"><button class="t hit" data-do="queuePlay" data-arg="' + esc(x.i) + '"><span class="frame still"><img src="https://i.ytimg.com/vi/' + esc(x.i) + '/mqdefault.jpg" alt=""></span><span class="t two" dir="auto">' + esc(x.t || x.i) + '</span></button>'
+      + (i ? '<button class="x" aria-label="' + w('sooner') + '" data-do="sooner" data-arg="' + i + '">' + svg('above') + '</button>' : '') + '<button class="x" aria-label="' + w('remove') + '" data-do="unqueue" data-arg="' + i + '">' + svg('stop') + '</button></div>';
+  }).join('')) + '<p class="note" style="margin:14px 4px">' + w('queueNote') + '</p>' + group(row('queueClear', 'trash', w('queueClear'))) : '<p class="note" style="margin:0 4px">' + w('queueNone') + '</p>') + '</div>';
+}
+var PAGES = { setCar: carSettings, setMore: moreSettings, check: checkPage, queue: queuePage, hidden: hiddenPage, search: searchPage, history: historyPage, tabs: tabsPage, settings: settingsPage, choose: choosePage };
+
+/* ---------- sheets ---------- */
+function favourite() { return tiles.findIndex(function (t) { return t.u === S.url; }); }
+function who(url, title) {
+  return '<div class="who">' + siteIcon(url, hostOf(url), true) + '<div class="t"><b class="cut" dir="auto">' + esc(title || hostOf(url)) + '</b><small class="cut">' + esc(hostOf(url)) + '</small></div></div>';
+}
+/* ---------- the same without music: people put such versions on YouTube themselves, under these words ---------- */
+var PLAIN = { beat: 'بدون ايقاع', music: 'بدون موسيقى' };
+/** What a title is about, without what is put around it. */
+function essence(title) {
+  var whole = String(title || '').replace(/ - YouTube$/, '').trim();
+  var t = whole.replace(/#[^\s#]+/g, ' ').replace(/[\[({【][^\])}】]*[\])}】]/g, ' ').replace(/[\u{1f000}-\u{1ffff}\u2600-\u27bf\ufe0f]/gu, ' ').replace(/[|–—\-_•·،,:!؟?"«»~*]+/g, ' ')
+    .replace(/(?<=^|\s)(official|music|video|audio|lyrics?|clip|hd|hq|4k|8k|exclusive|حصري[ًاا]*|فيديو|كليب|(مع )?(ال)?كلمات|جود[ةه] عالي[ةه]|النسخ[ةه] الأصلي[ةه]|(?:19|20)\d\d)(?=$|\s)/gi, ' ').replace(/\s+/g, ' ').trim();
+  return t.split(' ').slice(0, 9).join(' ') || whole;
+}
+function withPlain(words, how) { return !PLAIN[how] || /بدون|بلا /.test(words) ? words : words.trim() + ' ' + PLAIN[how]; }
+function tubeSearch(words) { return ENGINES.youtube[1] + encodeURIComponent(withPlain(words, S.plain)); }
+/** Of what the menu was opened for: a video under a finger, or the one that plays. */
+var plainOf = '';
+function plainSheet() {
+  return '<h2 class="cut" dir="auto" style="margin:0 4px 12px">' + esc(plainOf) + '</h2>' + group(row('plainFind', 'nomusic', w('noBeat'), { arg: 'beat', note: w('noBeatNote') }) + row('plainFind', 'nomusic', w('noMusic'), { arg: 'music', note: w('noMusicNote') }))
+    + group(choice('plain'));
+}
+/** 1:05, or 1:02:05 */
+function clock(s) {
+  s = Math.max(0, Math.floor(s));
+  var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, two = function (n) { return (n < 10 ? '0' : '') + n; };
+  return (h ? h + ':' + two(m) : m) + ':' + two(s % 60);
+}
+/** The larger still; every video has it. */
+function lastStill() { return 'background-image:url(' + esc(pictureOf(S.last.url).replace('mqdefault', 'hqdefault')) + ')'; }
+function lastPart() { return '<span class="part" dir="ltr"><i style="width:' + Math.min(100, Math.round(S.last.at / Math.max(1, S.last.length) * 100)) + '%"></i></span>'; }
+/** Where it goes on, and how much there is still to see. */
+function leftWords() {
+  var m = Math.max(1, Math.round((S.last.length - S.last.at) / 60)), h = Math.floor(m / 60), many = h ? w('hoursLeft').replace('%', h + ':' + (m % 60 < 10 ? '0' : '') + m % 60) : w('minutesLeft').replace('%', m);
+  return many;
+}
+function lastWords() { return w('goOn').replace('%', '\u2068' + clock(S.last.at) + '\u2069') + leftWords(); }
+function offerCard() {
+  return '<button class="take" data-do="goOn"><span class="still169" style="' + lastStill() + '">' + lastPart() + '</span><span class="t"><b class="two" dir="auto">' + esc(S.last.title) + '</b><small class="cut">' + leftWords().replace(/^[،,] /, '') + '</small></span></button>'
+    + '<button class="play" aria-label="' + w('goOnNow') + '" data-do="goOn">' + svg('playFill') + '</button><button class="no" aria-label="' + w('notNow') + '" data-do="noOffer">' + svg('stop') + '</button>';
+}
+/** In the car: large, and nothing to aim at. */
+function offerSheet() {
+  if (!S.last) return '';
+  return '<div class="lastone"><button class="still169" style="width:100%;' + lastStill() + '" data-do="goOn"><span class="disc">' + svg('playFill') + '</span><span class="words"><h2 class="two" dir="auto">' + esc(S.last.title) + '</h2><small>' + lastWords() + '</small></span>' + lastPart() + '</button>'
+    + '<div class="pair"><button class="act main" data-do="goOn">' + w('goOnNow') + '</button><button class="act" data-do="noOffer">' + w('notNow') + '</button></div></div>';
+}
+/* thrown down or to a side, it goes */
+(function () {
+  var el = $('offer'), x = 0, y = 0, dx = 0, dy = 0, moved = false;
+  el.addEventListener('touchstart', function (e) { x = e.touches[0].clientX; y = e.touches[0].clientY; dx = dy = 0; moved = false; el.classList.remove('in'); }, { passive: true });
+  el.addEventListener('touchmove', function (e) {
+    dx = e.touches[0].clientX - x; dy = Math.max(0, e.touches[0].clientY - y);
+    if (Math.abs(dx) > 10 || dy > 10) moved = true;
+    if (!moved) return;
+    if (Math.abs(dx) > dy) dy = 0; else dx = 0;
+    el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    el.style.opacity = Math.max(.2, 1 - Math.abs(dx) / 260 - dy / 130);
+  }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(function (t) { el.addEventListener(t, function () {
+    if (moved && t === 'touchend' && (Math.abs(dx) > 90 || dy > 34)) { el.hidden = true; run('noOffer'); }
+    else { el.style.transform = ''; el.style.opacity = ''; }
+    // only the press that ends this very move is not one
+    setTimeout(function () { moved = false; }, 300);
+  }); });
+  el.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+})();
+function againText() { var a = S.again || {}; return a.mode === 'all' ? w('againAll') : a.mode === 'part' ? '\u2068' + clock(a.from) + '\u2069 – \u2068' + clock(a.to) + '\u2069' : ''; }
+function againSheet() {
+  var a = S.again || { mode: 'off' }, step = function (which, at) {
+    return '<div class="step"><span><small>' + w(which) + '</small><b class="num">' + clock(at) + '</b></span><button aria-label="' + w('earlierS') + '" data-do="again" data-arg="' + which + '-1">' + svg('minus') + '</button><button aria-label="' + w('laterS') + '" data-do="again" data-arg="' + which + '+1">' + svg('plus') + '</button><button class="set" data-do="again" data-arg="' + which + '">' + w('here') + '</button></div>';
+  };
+  return '<h2 style="margin:0 4px 12px">' + w('repeat') + '</h2>' + group(radio('again', 'off', a.mode === 'off', w('againOff')) + radio('again', 'all', a.mode === 'all', w('againAll')) + radio('again', 'part', a.mode === 'part', w('againPart'), a.mode === 'part' ? '' : w('againPartNote')))
+    + (a.mode === 'part' ? group(step('from', a.from) + step('to', a.to)) + '<p class="note" style="margin:10px 4px 0">' + w('againNote') + '</p>' : '');
+}
+/** The quality from the menu: what this video has. It counts for the network, or the car, from then on. */
+function levelsNow() { var l = S.levels, id = videoOf(S.url || ''); return l && l.have && l.have.length && l.v === id ? l : null; }
+function qualityRow() {
+  var l = levelsNow(), set = S[S.qFor];
+  return l ? row('panel', 'hd', w('qOne'), { arg: 'quality', value: '\u2066' + (LINES[l.now] || '') + '\u2069' + (set === 'auto' ? ' ' + w('auto') : ''), go: true }) : '';
+}
+function qualitySheet() {
+  var l = levelsNow(), set = S[S.qFor];
+  if (!l) return '';
+  // one that is set and that this video hasn't is met by the next below it
+  var order = Object.keys(LINES), chosen = set === 'auto' ? 'auto' : l.have.filter(function (x) { return order.indexOf(x) <= order.indexOf(set); })[0] || l.have[l.have.length - 1];
+  var one = function (k, name) { return '<button role="radio" aria-checked="' + (k === chosen) + '"' + (k === chosen ? ' class="on"' : '') + ' data-do="qualityTo" data-arg="' + k + '">' + name + '</button>'; };
+  return '<h2 style="margin:4px 4px 4px">' + w('qOne') + '</h2><p class="note" style="margin:0 4px 14px">' + w('qNow') + ' <bdi>' + (LINES[l.now] || '') + '</bdi>، ' + w('qMost') + ' <bdi>' + LINES[l.have[0]] + '</bdi></p><div class="levels" role="radiogroup">'
+    + one('auto', w('auto')) + l.have.map(function (k) { return one(k, LINES[k]); }).join('') + '</div><p class="note" style="margin:14px 4px 0">' + w('auto') + ': ' + w('qAuto') + '</p>';
+}
+/** The switch, or the way to what it needs. */
+function voicesRow(brief) {
+  if (S.model === 'ready') return toggle('voiceOnly', 'voices', S.voiceOnly, 'voiceOnly', brief ? '' : 'voiceOnlyNote')
+    + (S.voiceOnly && !brief ? row('panel', 'gauge', w('strong'), { arg: 'model', value: S.strong === 'load' ? '\u2066' + (S.strongAt || 0) + '%\u2069' : w(S.strongOn ? 'strongOnes' : 'strongOff'), go: true }) : '');
+  var busy = S.model === 'load' || S.model === 'open';
+  return row('panel', 'voices', w('voiceOnly'), { arg: 'model', note: brief ? '' : w(busy ? S.model === 'load' ? 'modelLoad' : 'modelOpen' : 'modelNote').replace('{n}', S.modelSize || 42), value: busy ? '\u2066' + (S.modelAt || 0) + '%\u2069' : '', go: true });
+}
+/** Asks once more: it is a large download to get it back. */
+var removing = '';
+function removeRow(strong) {
+  var what = strong ? 'removeStrong' : 'remove';
+  return row('voiceDrop', 'trash', w(strong ? 'strongRemove' : 'modelRemove'), { arg: what, bad: true, note: w(removing === what ? 'sureRemove' : strong ? 'strongRemoveNote' : 'modelRemoveNote').replace('{n}', S.modelUses || 59) });
+}
+function fetchLine(open, at) { return '<div class="fetch" role="progressbar" aria-valuenow="' + at + '"><p><span>' + w(open ? 'modelOpen' : 'modelLoad') + '</span><b class="num">' + at + '%</b></p><i><b style="width:' + at + '%"></b></i></div>'; }
+function modelSheet() {
+  var act = function (what, name, main) { return '<div class="pair"><button class="act' + (main ? ' main' : '') + '" data-do="voiceModel" data-arg="' + what + '">' + w(name) + '</button></div>'; };
+  if (S.model === 'ready') {
+    // how well: the quick one is here already, the better one is fetched when it is wanted
+    var here = S.strong === 'ready', bad = { failed: 'modelFailed', full: 'modelFull' }[S.strong];
+    return '<h2 style="margin:4px 4px 12px">' + w('strong') + '</h2>' + group(radio('voiceStrong', 'false', !S.strongOn, w('strongOff'), w('strongOffNote')) + (here ? radio('voiceStrong', 'true', !!S.strongOn, w('strongOnes'), w('strongNote')) : ''))
+      + (here ? '' : '<p style="margin:18px 4px 6px;font-weight:600">' + w('strongOnes') + '</p><p class="note" style="margin:0 4px 16px">' + w(bad || 'strongCost') + '</p>' + (S.strong === 'load' ? fetchLine(false, S.strongAt || 0) + act('stop', 'modelStop') : act('getStrong', bad ? 'tryAgain' : 'modelGet', true)))
+      + '<div style="height:14px"></div>' + group((here ? removeRow(true) : '') + removeRow());
+  }
+  var busy = S.model === 'load' || S.model === 'open', no = { failed: 'modelFailed', full: 'modelFull' }[S.model];
+  return '<h2 style="margin:4px 4px 8px">' + w('voiceOnly') + '</h2><p style="margin:0 4px 18px">' + w('modelWhat') + '</p>'
+    + (busy ? fetchLine(S.model === 'open', S.modelAt || 0) + act('stop', 'modelStop') : '<p class="note" style="margin:0 4px 18px">' + w(no || 'modelCost').replace('{n}', S.modelSize || 42) + '</p>' + act('get', no ? 'tryAgain' : 'modelGet', true));
+}
+function queueRow() { return (S.queue || []).length ? row('panel', 'queue', w('queue'), { arg: 'queue', value: S.queue.length, go: true }) : ''; }
+/** The phone's menu: what is wanted while watching, or else while looking around. Everything else is one press further. */
+function tubeShort() {
+  var rest = '<div class="ends">' + row('panel', 'dots', w('menuMore'), { arg: 'rest' }) + row('panel', 'gear', w('settings'), { arg: 'settings' }) + '</div>';
+  if (S.again) return group(qualityRow() + row('panel', 'repeat', w('repeat'), { arg: 'again', value: againText(), go: true }) + toggle('soundOnly', 'phones', S.soundOnly, 'soundOnly') + voicesRow(true) + sleepRow() + row('share', 'share', w('share')) + queueRow() + rest);
+  return group((!S.offer && S.last ? row('goOn', 'play', w('goOnLast'), { note: S.last.title }).replace('<small>', '<small class="cut" dir="auto">') : '') + queueRow() + row('voice', 'mic', w('voice')) + sleepRow() + row('reload', 'reload', w('reload')) + rest);
+}
+function restSheet() {
+  return group((S.again ? row('plainHere', 'nomusic', w('plain')) + row('voice', 'mic', w('voice')) + row('reload', 'reload', w('reload')) : '') + toggle('floating', 'pip', S.floating, 'floating') + toggle('site', 'shield', S.siteOn, 'tubeShield')
+    + row('collapse', 'expand', w('hide'), { note: w('hideNote') }) + row('app', 'windows', w('toFull'), { arg: 'browser', note: w('fullNote') }));
+}
+function tubeMenu() {
+  var here = hostOf(S.url) === 'youtube.com' || !S.url;
+  if (!S.car && here) return tubeShort();
+  var video = S.again ? group(qualityRow() + row('panel', 'repeat', w('repeat'), { arg: 'again', value: againText(), go: true }) + (S.car ? '' : toggle('soundOnly', 'phones', S.soundOnly, 'soundOnly', 'soundOnlyNote')) + voicesRow(S.car) + (S.car ? '' : row('plainHere', 'nomusic', w('plain')) + row('share', 'share', w('share'))) + queueRow()) : '';
+  if (here && !S.again && (!S.offer && S.last || queueRow())) video = group((!S.offer && S.last ? row('goOn', 'play', w('goOnLast'), { note: S.last.title }).replace('<small>', '<small class="cut" dir="auto">') : '') + queueRow());
+  return (here ? '' : who(S.url, S.title)) + video + group((here ? toggle('site', 'shield', S.siteOn, 'tubeShield') : row('copy', 'copy', w('copyLink')) + (S.car ? '' : row('share', 'share', w('share'))))
+      + (S.car ? '' : toggle('floating', 'pip', S.floating, 'floating')) + (here && !(S.car && queueRow()) ? row('voice', 'mic', w('voice')) : '') + sleepRow() + (S.car && video ? '' : row('reload', 'reload', w('reload'))) + (here && !S.car ? row('collapse', 'expand', w('hide'), { note: w('hideNote') }) : ''))
+    + group((S.car ? row('place', 'me', w('me'), { arg: '/feed/library' }) : row('app', 'windows', w('toFull'), { arg: 'browser', note: w('fullNote') })) + (S.car ? '<div class="ends">' : '') + row('panel', 'gear', w('settings'), { arg: 'settings' }) + (S.car ? row('exit', 'power', w('exit')) + '</div>' : ''));
+}
+function menuSheet() {
+  if (S.app === 'youtube') return S.car && S.rail && hostOf(S.url || 'https://youtube.com') === 'youtube.com' ? carMenu() : tubeMenu();
+  var q = function (act, icon, name, more) { return '<button data-do="' + act + '"' + (more || '') + '>' + svg(icon) + '<span>' + w(name) + '</span></button>'; }, h = '', star = favourite() < 0 ? 'star' : 'starFill';
+  if (S.url) h += who(S.url, S.title) + '<div class="quick">' + q('forward', 'fwd', 'forward', ' class="flip"' + (S.canForward ? '' : ' disabled')) + q('reload', 'reload', 'reload') + q('fav', star, 'favShort')
+      + (S.car ? '' : q('share', 'share', 'share')) + q('copy', 'copy', 'copyShort') + (S.car ? q('exit', 'power', 'exitShort') : '') + '</div>'
+    + group(row('find', 'find', w('find')) + row('reader', 'book', w('reader')) + row('translate', 'translate', w('translate'))
+      + (S.rail ? row('desktop', 'screen', w('desktop'), { arg: !S.desktop, more: S.desktop ? ' aria-pressed="true"' : '' }).replace(/<\/button>$/, (S.desktop ? svg('check') : '') + '</button>') : toggle('desktop', 'screen', S.desktop, 'desktop'))
+      + row('collapse', 'expand', w('hide')) + (S.rail ? '@' : ''), '', ' duo');
+  h += group(row('new', 'plus', w('newTab')) + row('private', 'mask', w('newPrivate')) + (S.rail || !S.url ? '' : row('home', 'home', w('homeShort'))) + row('panel', 'clock', w('history'), { arg: 'history' })
+    + (S.car ? '' : row('downloads', 'save', w('downloads')) + sleepRow()) + row('panel', 'gear', w('settings'), { arg: 'settings' }) + row('app', 'tube', w('toTube'), { arg: 'youtube' }) + (S.car && !S.url ? row('exit', 'power', w('exit')) : ''), '', ' duo');
+  // in the car both groups are one, or they would not fit without scrolling
+  return h.replace('@</div><div class="group duo">', '').replace('@', '');
+}
+function videoOf(u) { return (/^https?:\/\/(?:www\.|m\.)?youtube\.com\/watch\?(?:.*&)?v=([\w-]{11})/.exec(u || '') || [])[1] || ''; }
+/* ---------- sharing: what is sent stays in view, and changes with the choice of where it begins ---------- */
+var sharing = {}, targets = null;
+/** Short, and without what YouTube adds to know who sent it to whom. */
+function shareAddress() {
+  var u, x = sharing, id;
+  try { u = new URL(x.u); } catch (e) { return x.u; }
+  if (!/(^|\.)(youtube\.com|youtu\.be)$/.test(u.hostname)) return x.u;
+  id = idOf(x.u);
+  if (id && !/^\/(shorts|live)\//.test(u.pathname)) return 'https://youtu.be/' + id + (x.from ? '?t=' + x.at : '');
+  ['si', 'pp', 'feature', 'app', 'persist_app'].forEach(function (k) { u.searchParams.delete(k); });
+  return u.href.replace('//m.youtube.com', '//youtube.com').replace('//www.youtube.com', '//youtube.com').replace(/\?$/, '');
+}
+function idOf(u) { return (/youtu(?:\.be\/|be\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/))([\w-]{11})/.exec(u || '') || [])[1] || ''; }
+function openShare(url, title, by) {
+  var n = S.now, here = n && idOf(url) && idOf(url) === idOf(S.url);
+  sharing = { u: url, t: title || here && n.title || '', by: by || here && n.artist || '', at: here && /^\/watch/.test(pathOf(S.url)) && n.at >= 10 ? Math.floor(n.at) : 0, from: false, copied: false };
+  if (!/[^\d.:]/.test(sharing.by) || /youtube\.com$/.test(sharing.by)) sharing.by = '';
+  run('targets');
+  open('share');
+}
+function shareSheet() {
+  var x = sharing, address = shareAddress(), still = pictureOf(x.u), h;
+  h = '<div class="about">' + (still ? '<span class="still169" style="background-image:url(' + esc(still) + ')">' + (x.from ? '<span class="from num">' + clock(x.at) + '</span>' : '') + '</span>' : siteIcon(x.u, hostOf(x.u), true))
+    + '<div class="t"><b class="two" dir="auto">' + esc(x.t || hostOf(x.u)) + '</b>' + (x.by ? '<small class="cut" dir="auto">' + esc(x.by) + '</small>' : '') + '</div></div>';
+  h += group('<div class="address"><span class="cut" dir="ltr">' + esc(address.replace(/^https?:\/\//, '')) + '</span><button data-do="copyShare"' + (x.copied ? ' class="done"' : '') + '>' + svg(x.copied ? 'check' : 'copy') + w(x.copied ? 'copied' : 'copyWord') + '</button></div>'
+    + (x.at ? toggle('shareFrom', '', x.from, 'shareFrom').replace('%', '\u2068' + clock(x.at) + '\u2069') : ''));
+  var tile = function (act, arg, picture, name) { return '<button data-do="' + act + '"' + (arg ? ' data-arg="' + esc(arg) + '"' : '') + '>' + picture + '<span class="cut" dir="auto">' + esc(name) + '</span></button>'; };
+  return h + '<div class="apps">' + (targets ? targets.map(function (a) { return tile('shareTo', a.c, '<img src="' + esc(a.p) + '" alt="">', a.n); }).join('') : new Array(8).join('<span class="wait"><i></i></span>'))
+    + tile('shareTo', '', '<i>' + svg('dots') + '</i>', w('shareMore')) + '</div>';
+}
+function linkSheet() {
+  var h = '<p dir="ltr" class="note" style="overflow-wrap:anywhere;max-height:44px;overflow:hidden;margin:0 4px 12px">' + esc(link.url || link.image) + '</p>';
+  if (link.url) h += group((S.app === 'youtube' ? '' : row('openTab', 'plus', w('openTab')) + row('openPrivate', 'mask', w('openPrivate'))) + row('copyText', 'copy', w('copyLink'), { arg: link.url }) + (S.car ? '' : row('shareText', 'share', w('shareLink'), { arg: link.url })));
+  if (S.app === 'youtube' && videoOf(link.url)) h = h.replace('<div class="group">', '<div class="group">' + row('queueFirst', 'addNext', w('queueFirst')) + row('queueLast', 'addLast', w('queueLast')) + (link.channel && link.channel.t ? row('plainLink', 'nomusic', w('plain')) : '') + '</div><div class="group">');
+  if (link.channel && link.channel.n) h += group(row('hideChannel', 'ban', w('hideChannel'), { note: link.channel.n }));
+  if (link.image) h += group((S.app === 'youtube' ? '' : row('visitNew', 'image', w('openImage'), { arg: link.image })) + row('saveImage', 'save', w('saveImage'), { arg: link.image }));
+  return h;
+}
+function askSheet() {
+  var what = { camera: 'askCamera', mic: 'askMic', 'camera+mic': 'askBoth', location: 'askLocation' }[asking.what];
+  return '<h2 style="margin:4px 4px 18px"><bdi>' + esc(asking.site) + '</bdi> ' + w(what) + '</h2><div class="pair"><button class="act main" data-do="answer" data-arg="true">' + w('allow') + '</button><button class="act" data-do="answer" data-arg="false">' + w('deny') + '</button></div>';
+}
+function shieldSheet() {
+  return who(S.url, hostOf(S.url)).replace(/<small.*?<\/small>/, '<small>' + w(S.siteOn ? 'shieldsOn' : 'shieldsOff') + '</small>')
+    + (S.siteOn ? '<div style="margin:4px 4px 18px"><div class="big num">' + S.blocked + '</div><p>' + w(S.blocked ? 'blockedHere' : 'nothingHere') + '</p></div>' : '')
+    + group(S.shields ? toggle('site', '', S.siteOn, 'protect', 'protectNote') : toggle('shields', '', false, 'shields')) + '<p class="note" style="margin:14px 4px 0">' + w('whatNote') + '</p>';
+}
+/** o: what was heard so far, or why nothing was */
+var heard = { how: '', words: '' }, tongue = App.get('tongue') || 'ar-SA';
+function voiceSheet() {
+  var bad = { nothing: 'heardNothing', offline: 'heardOffline', failed: 'heardFailed', denied: 'heardDenied', none: 'heardNone' }[heard.how];
+  return '<div class="voice"><span class="micro' + (bad ? '' : ' live') + '">' + svg(bad ? 'mic' : 'micFill') + '</span><h2 dir="auto">' + (heard.words ? esc(heard.words) : w(bad || 'speak')) + '</h2>'
+    + (bad && heard.how !== 'none' ? '<button class="act main" data-do="voice">' + w('tryAgain') + '</button>' : '')
+    + '<div class="chips">' + [['ar-SA', 'العربية'], ['en-US', 'English']].map(function (l) { return '<button class="' + (l[0] === tongue ? 'on' : '') + '" data-do="tongue" data-arg="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div></div>';
+}
+var SHEETS = { rest: restSheet, share: shareSheet, quality: qualitySheet, model: modelSheet, plain: plainSheet, offer: offerSheet, again: againSheet, voice: voiceSheet, menu: menuSheet, shield: shieldSheet, link: linkSheet, ask: askSheet };
+
+/* a sheet on the phone goes away the way it came */
+(function () {
+  var el = $('sheet'), from = -1, by = 0;
+  el.addEventListener('touchstart', function (e) { from = !S.rail && el.scrollTop <= 0 ? e.touches[0].clientY : -1; by = 0; }, { passive: true });
+  el.addEventListener('touchmove', function (e) {
+    if (from < 0) return;
+    by = e.touches[0].clientY - from;
+    if (by < 0 && !el.style.transform) { from = -1; return; }
+    el.classList.remove('opening');
+    el.style.transform = by > 8 ? 'translateY(' + by + 'px)' : '';
+  }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(function (t) {
+    el.addEventListener(t, function () { if (from >= 0 && by > 90) closePanel(); else el.style.transform = ''; from = -1; });
+  });
+})();
+
+/* ---------- keyboard ---------- */
+var ROWS = {
+  ar: ['ض ص ث ق ف غ ع ه خ ح ج', 'ش س ي ب ل ا أ ت ن م ك ط', 'ذ ئ ء ؤ ر ى ة و ز ظ د ERASE'],
+  en: ['q w e r t y u i o p', 'a s d f g h j k l', 'SHIFT z x c v b n m ERASE'],
+  sym: ['1 2 3 4 5 6 7 8 9 0', '@ # / : - _ & + = %', "! ? ؟ ، ( ) \" ' * إ آ ERASE"]
+};
+var drawn = '';
+function drawKeys(show) {
+  $('keys').hidden = !show;
+  if (!show) return;
+  var id = layer + shift + field + panel;
+  if (id === drawn) return;
+  drawn = id;
+  $('keys').className = layer;
+  var key = function (k) {
+    if (k === 'ERASE') return '<button class="key w2" data-key="ERASE">' + svg('erase') + '</button>';
+    if (k === 'SHIFT') return '<button class="key w2" data-key="SHIFT"' + (shift ? ' style="background:var(--text);color:var(--ground)"' : '') + '>' + svg('shift') + '</button>';
+    var c = shift && layer === 'en' ? k.toUpperCase() : k;
+    return '<button class="key" data-key="' + esc(c) + '">' + esc(c) + '</button>';
+  };
+  $('keys').innerHTML = ROWS[layer].map(function (r) { return '<div class="keyrow">' + r.split(' ').map(key).join('') + '</div>'; }).join('')
+    + '<div class="keyrow"><button class="key w2" data-key="SYM">' + (layer === 'sym' ? (letters === 'ar' ? 'أ ب' : 'abc') : '123') + '</button><button class="key w2" data-key="LANG">' + (letters === 'ar' ? 'EN' : 'ع') + '</button>'
+    + (field ? '' : '<button class="key w2" data-key=".com" dir="ltr">.com</button>') + '<button class="key space" data-key=" ">' + w('space') + '</button><button class="key" data-key=".">.</button>'
+    + '<button class="key w2" data-key="DONE">' + svg('down') + '</button><button class="key w2 go" data-key="ENTER">' + svg(field ? 'enter' : 'search') + '</button></div>';
+}
+function press(k) {
+  if (k === 'SHIFT') shift = !shift;
+  else if (k === 'SYM') layer = layer === 'sym' ? letters : 'sym';
+  else if (k === 'LANG') { letters = letters === 'ar' ? 'en' : 'ar'; layer = letters; }
+  else if (field) {
+    if (k === 'ERASE') run('page', 'erase:');
+    else if (k === 'ENTER') run('page', 'enter:');
+    else if (k === 'DONE') { run('page', 'done:'); field = ''; }
+    else run('page', 'type:' + k);
+    shift = false;
+  } else {
+    if (k === 'ERASE') typed = Array.from(typed).slice(0, -1).join('');
+    else if (k === 'ENTER') return submit();
+    else if (k === 'DONE') return closePanel();
+    else typed += k;
+    shift = false;
+  }
+  draw();
+}
+// keys answer when touched, not when let go
+var repeat = 0;
+$('keys').addEventListener('pointerdown', function (e) {
+  var b = e.target.closest('[data-key]');
+  if (!b) return;
+  e.preventDefault();
+  var k = b.dataset.key;
+  press(k);
+  clearInterval(repeat);
+  if (k === 'ERASE') { var n = 0; repeat = setInterval(function () { if (++n > 4) press('ERASE'); }, 80); }
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { document.addEventListener(t, function () { clearInterval(repeat); }); });
+
+
+/* ---------- searching ---------- */
+function startTyping(name) {
+  typed = ''; found = null; layer = letters; open(name);
+  if (S.ownKeyboard) return;
+  $('real').value = '';
+  $('real').placeholder = w(name === 'find' ? 'find' : 'search');
+  $('real').focus();
+}
+function address(text) {
+  var t = text.trim();
+  if (/^https?:\/\//i.test(t)) return t;
+  if (S.app === 'youtube') return tubeSearch(t);
+  if (!/\s/.test(t) && /^([a-z0-9\u0600-\u06ff-]+\.)+[a-z\u0600-\u06ff]{2,}(:\d+)?([\/?#].*)?$/i.test(t)) return 'https://' + t;
+  if (/^\d{1,3}(\.\d{1,3}){3}(:\d+)?(\/.*)?$/.test(t)) return 'http://' + t;
+  return ENGINES[target][1] + encodeURIComponent(t);
+}
+function submit() {
+  if (!typed.trim()) return;
+  if (panel === 'find') {
+    if (found) run('findNext', true); else { found = [0, 0]; run('find', typed); }
+    $('real').blur();
+    return draw();
+  }
+  visit(address(typed));
+}
+function visit(url) { closePanel(); run('go', url); }
+function closePanel() {
+  if (panel === 'find') run('findEnd');
+  if (panel === 'ask') run('answer', false);
+  if (panel === 'voice') run('voiceStop');
+  if (panel === 'offer') run('noOffer');
+  if (panel === 'check') run('check', 'stop');
+  found = null; panel = ''; editing = false; $('real').blur(); draw(); }
+$('real').addEventListener('input', function () {
+  typed = this.value;
+  if (panel === 'find') { found = [0, 0]; run('find', typed); }
+  draw();
+});
+$('real').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+
+
+/* ---------- everything that can be pressed ---------- */
+/** Each mode remembers its own. */
+function hideBar(now) {
+  if (S.app === 'youtube') tubeCollapsed = now; else collapsed = now;
+  App.put(S.app === 'youtube' ? 'tubeCollapsed' : 'collapsed', now ? '1' : '0');
+}
+function leaveThen(name) { return function (arg) { closePanel(); run(name, arg); }; }
+function flip(name) { return function () { if (panel === name) closePanel(); else { if (panel) closePanel(); open(name); } }; }
+function queueUp(where) {
+  var x = { i: videoOf(link.url), t: link.channel && link.channel.t || '' };
+  closePanel();
+  run(where, JSON.stringify(x));
+  UI.say('queued');
+}
+/* ---------- what was done can be taken back for a few seconds ---------- */
+var undos = {}, undoAt = 0;
+function done(words, back) { undos = {}; undos[++undoAt] = back; run('undo', undoAt + ' ' + words); }
+function hide(x) {
+  var same = (S.hidden || []).some(function (y) { return y.k === x.k && y.n === x.n && (y.h || '') === (x.h || ''); });
+  if (!same) run('set', 'hidden=' + JSON.stringify([x].concat(S.hidden || [])));
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'word') { e.preventDefault(); acts.addWord(); } });
+function keepQueue(word) { var was = JSON.stringify(S.queue); done(w(word), function () { run('queueSet', was); }); }
+var acts = {
+  search: function () { target = hostOf(S.url) === 'youtube.com' ? 'youtube' : engine; startTyping('search'); },
+  find: function () { startTyping('find'); },
+  tile: function (i) { visit(tiles[i].u); },
+  untile: function (i) { tiles.splice(i, 1); if (!tiles.length) editing = false; write('tiles', tiles); draw(); },
+  edit: function () { editing = !editing; draw(); },
+  visit: visit,
+  unvisit: function (u) { write('history', read('history', []).filter(function (x) { return x.u !== u; })); draw(); },
+  target: function (k) { target = k; draw(); },
+  voice: function () { target = S.app === 'youtube' || hostOf(S.url) === 'youtube.com' ? 'youtube' : engine; $('real').blur(); heard = { how: '', words: '' }; open('voice'); run('voice', tongue); },
+  tongue: function (l) { tongue = l; App.put('tongue', l); acts.voice(); },
+  panel: open, choose: choose,
+  sleep: function (v) { closePanel(); run('sleep', v); run('toast', v === '0' ? w('sleepUnset') : v === 'end' ? w('sleepSetEnd') : w('sleepSet').replace('%', v)); },
+  strip: function () { stripOpen = !stripOpen; wakeStage(); drawStage(); },
+  goBack: function () { closePanel(); run('back'); },
+  scroll: function (way) { wakeNav(); if (panel) { $(SHEETS[panel] ? 'sheet' : 'body').scrollBy(0, way * 300); } else run('scroll', way); },
+  place: function (path) { closePanel(); run('tubeGo', path); },
+  goOn: function () { panel = ''; draw(); run('goOn'); },
+  exit: function () { closePanel(); run('exit'); },
+  noOffer: function () { if (panel === 'offer') closePanel(); else run('noOffer'); },
+  again: function (how) { run('again', how); },
+  plainHere: function () { plainOf = essence(S.now && S.now.title || S.title); open('plain'); },
+  plainLink: function () { plainOf = essence(link.channel.t); open('plain'); },
+  plainFind: function (how) { visit(ENGINES.youtube[1] + encodeURIComponent(withPlain(plainOf, how))); },
+  media: function (a) { run('media', a); },
+  choose1: function (id) { var x = (S.related || []).filter(function (r) { return r.i === id; })[0]; S.now = { playing: false, at: 0, length: 0, title: x ? x.t : '' }; drawStage(); run('choose', id); },
+  turn: function (way) { var r = $('stage').querySelector('.reels'); r.scrollLeft += way * 552; wakeStage(); setTimeout(moveStage, 60); },
+  soundOnly: function (v) { closePanel(); run('soundOnly', v); },
+  voiceOnly: function (v) { closePanel(); run('voiceOnly', v); },
+  voiceDrop: function (what) { if (removing !== what) removing = what; else { removing = ''; run('voiceModel', what); } draw(); },
+  qualityTo: function (k) { S[S.qFor] = k; run('set', S.qFor + '=' + k); closePanel(); },
+  voiceStrong: function (v) { run('voiceStrong', v); },
+  voiceModel: function (what) { run('voiceModel', what); },
+  queueFirst: function () { queueUp('queueFirst'); },
+  queueLast: function () { queueUp('queueLast'); },
+  queuePlay: function (id) { closePanel(); run('queuePlay', id); },
+  sooner: function (i) { var q = S.queue.slice(), x = q.splice(+i, 1)[0]; q.splice(+i - 1, 0, x); run('queueSet', JSON.stringify(q)); },
+  unqueue: function (i) { keepQueue('unqueued'); run('queueSet', JSON.stringify(S.queue.filter(function (x, j) { return j !== +i; }))); },
+  queueClear: function () { keepQueue('queueGone'); closePanel(); run('queueSet', '[]'); },
+  phoneSound: function () { closePanel(); run('phoneSound'); },
+  carSound: function (v) { run('carSound', v); },
+  car: function (v) { run('car', v); },
+  addWord: function () {
+    var n = $('word').value.trim();
+    if (!n) return;
+    $('word').value = '';
+    hide({ k: 'word', n: n });
+  },
+  hideChannel: function () { var c = link.channel, was = JSON.stringify(S.hidden || []); closePanel(); hide({ k: 'channel', n: c.n, h: c.h }); done(w('channelGone'), function () { run('set', 'hidden=' + was); }); },
+  phoneFront: function (v) { run('set', 'phoneFront=' + v); },
+  tryAll: function () { checked = { on: true, rows: [] }; draw(); $('body').scrollTop = 0; run('check', 'begin'); },
+  copyCheck: function () { run('check', 'copy'); run('toast', w('copied')); },
+  unhide: function (i) { var was = JSON.stringify(S.hidden); done(w('unhidden').replace('%', S.hidden[i].n), function () { run('set', 'hidden=' + was); }); run('set', 'hidden=' + JSON.stringify(S.hidden.filter(function (x, j) { return j !== +i; }))); },
+  leaveSite: function () { closePanel(); run('tube'); },
+  app: function (which) { closePanel(); run('set', 'app=' + which); },
+  toggleTabs: flip('tabs'), toggleShield: flip('shield'), toggleMenu: flip('menu'),
+  back: function () { if (up()) return; if (panel) closePanel(); else run('back'); },
+  leave: closePanel,
+  'new': function () { closePanel(); run('new'); },
+  'private': function () { closePanel(); run('private'); },
+  forward: leaveThen('forward'), home: leaveThen('home'), reload: leaveThen('reload'), stop: leaveThen('stop'), pip: leaveThen('pip'), reader: leaveThen('reader'), downloads: leaveThen('downloads'),
+  share: function () { openShare(S.url, S.title.replace(/ - YouTube$/, '')); },
+  shareFrom: function (v) { sharing.from = v === 'true'; sharing.copied = false; draw(); },
+  shareTo: function (c) { var x = { u: shareAddress(), t: sharing.t, c: c || '' }; closePanel(); run('share', JSON.stringify(x)); },
+  copyShare: function () { run('copy', shareAddress()); sharing.copied = true; draw(); },
+  translate: function () { visit('https://translate.google.com/translate?sl=auto&tl=' + (arabic ? 'ar' : 'en') + '&u=' + encodeURIComponent(S.url)); },
+  openTab: function () { var u = link.url; closePanel(); run('new', u); },
+  openPrivate: function () { var u = link.url; closePanel(); run('private', u); },
+  visitNew: leaveThen('new'), shareText: function (u) { var c = link.channel || {}; openShare(u, c.t, c.n); }, saveImage: leaveThen('download'),
+  copyText: function (t) { closePanel(); run('copy', t); UI.say('copied'); },
+  answer: function (yes) { panel = ''; run('answer', yes); draw(); },
+  defaultBrowser: function () { run('defaultBrowser'); },
+  select: leaveThen('select'),
+  close: function (id) { run('close', id); },
+  fav: function () { var i = favourite(); if (i < 0) tiles.push({ t: S.title || hostOf(S.url), u: S.url }); else tiles.splice(i, 1); write('tiles', tiles); draw(); },
+  collapse: function () { hideBar(true); closePanel(); },
+  copy: function () { run('copy', S.url); closePanel(); UI.say('copied'); },
+  desktop: leaveThen('desktop'),
+  site: function (v) { run('site', v); },
+  engine: function (k) { engine = k; App.put('engine', k); draw(); },
+  update: function () { if (updating) return; updating = true; run('update'); draw(); },
+  clear: function () { if (!clearArmed) clearArmed = true; else { clearArmed = false; run('clear'); } draw(); },
+  copyCrash: function () { run('copy', App.crash()); UI.say('copied'); },
+  copyDiary: function () { run('copy', App.diary()); UI.say('copied'); },
+  dropCrash: function () { run('forgetCrash'); setTimeout(draw, 100); },
+  findPrev: function () { run('findNext', false); },
+  findNext: function () { if (found) run('findNext', true); else submit(); }
+};
+['start', 'theme', 'fill', 'zoom', 'keyboard', 'dark', 'shields', 'forget', 'floating', 'qWifi', 'qData', 'qCar', 'thrift', 'noShorts', 'sponsor', 'slides', 'captions', 'plain', 'lockButton', 'hideSeen', 'noPreviews', 'carMedia', 'carFront'].forEach(function (k) { acts[k] = function (v) { run('set', k + '=' + v); }; });
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-do]');
+  if (el) acts[el.dataset.do](el.dataset.arg);
+});
+$('leave').onclick = $('veil').onclick = closePanel;
+$('findPrev').onclick = acts.findPrev;
+$('mic').onclick = function () { acts.voice(); };
+$('findNext').onclick = acts.findNext;
+$('wipe').onclick = function () { typed = ''; if (found) { found = null; run('findEnd'); } $('real').value = ''; draw(); };
+$('mini').onclick = function () { hideBar(false); draw(); };
+$('leave').innerHTML = svg('back'); $('findPrev').innerHTML = svg('up'); $('mic').innerHTML = svg('mic'); $('findNext').innerHTML = svg('down'); $('wipe').innerHTML = svg('stop'); 
+
+/* ---------- what the app tells us ---------- */
+window.UI = {
+  state: function (s) {
+    var moved = s.url !== S.url;
+    S = s;
+    heardAt = Date.now();
+    if (moved && S.car) { stripOpen = false; wakeNav(); wakeStage(); }
+    // a phone on its side is still a phone: YouTube's app keeps its bar at the bottom
+    if (S.app === 'youtube' && !S.car) S.rail = false;
+    if (moved) { field = ''; if (/^(shield|find|link|again|offer|plain|model|quality)$/.test(panel)) { panel = ''; found = null; } }
+    remember();
+    // the car has no room for a card
+    if (S.offer && S.last && S.car && S.app === 'youtube' && !panel && !field && pathOf(S.url) === '/' && offeredAt !== S.last.url) { offeredAt = S.last.url; return open('offer'); }
+    if (!S.offer) offeredAt = '';
+    draw();
+  },
+  touched: function () { if (S.car) wakeNav(); },
+  voice: function () { if (panel) closePanel(); field = ''; acts.voice(); },
+  pickCar: function () { choose('car'); },
+  field: function (type) {
+    if (type && panel) return;
+    if (type && !field) { layer = type === 'number' ? 'sym' : /^(email|url|password)$/.test(type) ? 'en' : letters; if (layer !== 'sym') letters = layer; }
+    field = type;
+    draw();
+  },
+  say: function (key) {
+    if (/pdated$/.test(key)) updating = false;
+    run('toast', w(key));
+    draw();
+  },
+  heard: function (how, words) {
+    if (panel !== 'voice') return;
+    if (how === 'done') { panel = ''; visit(S.app === 'youtube' ? tubeSearch(words) : ENGINES[target][1] + encodeURIComponent(words)); return; }
+    heard = { how: how, words: words };
+    draw();
+  },
+  search: function () { acts.search(); },
+  undo: function (n) { if (undos[n]) undos[n](); undos = {}; },
+  checked: function (c) { checked = c; if (panel === 'check') draw(); },
+  share: function (url, title) { if (!field) openShare(url, title); },
+  targets: function (apps) { targets = apps; if (panel === 'share') draw(); },
+  link: function (url, image, channel) { if (panel || field) return; link = { url: url, image: image, channel: channel }; open('link'); },
+  found: function (i, n) { if (panel === 'find' && found) { found = [i, n]; draw(); } },
+  ask: function (site, what) { closePanel(); field = ''; asking = { site: site, what: what }; open('ask'); },
+  back: function () {
+    if (field) { run('page', 'done:'); field = ''; draw(); return true; }
+    if (up()) return true;
+    if (panel) { closePanel(); return true; }
+    return false;
+  }
+};
+function remember() {
+  if (!S.url || S.secret || S.progress < 100 || S.forget || !/^http/.test(S.url)) return;
+  var list = read('history', []);
+  if (list[0] && list[0].u === S.url && list[0].t === S.title) return;
+  list = list.filter(function (x) { return x.u !== S.url; });
+  list.unshift({ u: S.url, t: S.title, d: Date.now() });
+  write('history', list.slice(0, 200));
+}
+run('ready');
+})();
+</script>
+</body>
+</html>
+

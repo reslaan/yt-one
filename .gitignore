@@ -1,0 +1,13 @@
+# signing key: never commit
+*.keystore
+*.jks
+*.p12
+signing.properties
+
+# build outputs
+build/
+assets/filters.bin
+*.apk
+*.class
+__pycache__/
+.DS_Store

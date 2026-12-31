@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">YT One</string>
+    <string name="playback">تشغيل الصوت</string>
+    <string name="play">تشغيل</string>
+    <string name="pause">إيقاف مؤقت</string>
+    <string name="next">التالي</string>
+    <string name="previous">السابق</string>
+    <string name="listen">الصوت فقط</string>
+    <string name="close">إغلاق</string>
+    <string name="expand">فتح الفيديو</string>
+    <string name="private_tab">تبويب خاص</string>
+    <string name="no_link">لا يوجد رابط</string>
+    <string name="sent">فُتح في YT One</string>
+    <string name="go_on">أكمل آخر فيديو</string>
+    <string name="back10">ترجيع 10 ثوانٍ</string>
+    <string name="ahead10">تقديم 10 ثوانٍ</string>
+    <string name="repeat">تكرار</string>
+    <string name="cut_go">آخر فيديو</string>
+    <string name="cut_voice">بحث صوتي</string>
+    <string name="cut_subs">الاشتراكات</string>
+    <string name="no_last">لا يوجد فيديو سابق بعد</string>
+    <string name="history">السجل</string>
+    <string name="live">مباشر</string>
+    <string name="car_sound">YT One صوت</string>
+    <string name="tab_queue">أكمل</string>
+    <string name="tab_feed">مقترحات</string>
+    <string name="tab_past">شاهدتها</string>
+    <string name="search">بحث</string>
+    <string name="more">المزيد</string>
+    <string name="all_channels">كل القنوات</string>
+    <string name="new_videos">فيديوهات جديدة</string>
+    <string name="undo">تراجع</string>
+    <string name="no_net">ما فيه اتصال بالإنترنت</string>
+    <string name="no_net_note">يكمل لحاله أول ما يرجع الاتصال.</string>
+    <string name="no_page">ما فتحت الصفحة</string>
+    <string name="no_page_note">ممكن الاتصال ضعيف، أو يوتيوب مشغول.</string>
+    <string name="try_again">حاول مرة ثانية</string>
+    <string name="mini_closed">تم إغلاق المشغّل</string>
+</resources>

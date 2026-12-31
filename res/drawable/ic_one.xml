@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a window whose play sign is a pointer -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
+    android:viewportWidth="52" android:viewportHeight="52">
+    <group android:translateX="-28" android:translateY="-28">
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M39.75,36.75H68.25A10,10 0 0 1 78.25,46.75V61.25A10,10 0 0 1 68.25,71.25H39.75A10,10 0 0 1 29.75,61.25V46.75A10,10 0 0 1 39.75,36.75ZM47.05,48.28L50.22,54.00L47.05,59.72L46.91,60.05L46.85,60.40L46.85,60.58L46.91,60.93L47.04,61.26L47.24,61.55L47.37,61.68L47.51,61.79L47.82,61.97L48.16,62.07L48.51,62.10L48.86,62.05L49.19,61.92L61.59,55.42L61.75,55.32L61.89,55.21L62.03,55.08L62.14,54.94L62.24,54.79L62.32,54.62L62.38,54.45L62.43,54.27L62.45,54.09L62.45,53.91L62.43,53.73L62.38,53.55L62.32,53.38L62.24,53.21L62.14,53.06L62.03,52.92L61.89,52.79L61.75,52.68L61.59,52.58L49.03,46.01L48.69,45.92L48.51,45.90L48.33,45.90L47.98,45.97L47.66,46.11L47.51,46.21L47.24,46.45L47.04,46.74L46.97,46.90L46.91,47.07L46.85,47.42L46.85,47.60L46.91,47.95Z" />
+    </group>
+</vector>
