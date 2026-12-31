@@ -1,4 +1,4 @@
-# YT One (package name: com.reslan.dera, from its first name)
+# YT One (package name: com.reslan.ytone, from its first name)
 
 Personal browser for the phone and the car's screen (Android Auto, parked, Android 15+).
 
